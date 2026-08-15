@@ -134,21 +134,26 @@ function Root() {
     );
   }
 
+  /* The lock screen is a plain overlay (see LockScreen) so it has to sit
+     outside the SafeAreaView to cover the insets; the gate/settings/paywall
+     stay real modals and present above it. */
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: T.bg }}>
-      <StatusBar barStyle="dark-content" backgroundColor={T.bg} />
-      <ScreenFade screenKey={screen}>
-        {screen === "home" ? (
-          <Home
-            completed={completed}
-            onPick={setScreen}
-            onOpenParent={() => setParentFlow("gate")}
-            onLockedPick={() => setParentFlow("paywall-gate")}
-          />
-        ) : (
-          <ActiveGame key={screen} {...gameProps} />
-        )}
-      </ScreenFade>
+    <View style={{ flex: 1, backgroundColor: T.bg }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: T.bg }}>
+        <StatusBar barStyle="dark-content" backgroundColor={T.bg} />
+        <ScreenFade screenKey={screen}>
+          {screen === "home" ? (
+            <Home
+              completed={completed}
+              onPick={setScreen}
+              onOpenParent={() => setParentFlow("gate")}
+              onLockedPick={() => setParentFlow("paywall-gate")}
+            />
+          ) : (
+            <ActiveGame key={screen} {...gameProps} />
+          )}
+        </ScreenFade>
+      </SafeAreaView>
 
       {locked && <LockScreen onGrownup={() => setParentFlow("gate")} />}
       {(parentFlow === "gate" || parentFlow === "paywall-gate") && (
@@ -156,17 +161,19 @@ function Root() {
       )}
       {parentFlow === "settings" && <ParentSettings onClose={() => setParentFlow(null)} />}
       {parentFlow === "paywall" && <Paywall onClose={() => setParentFlow(null)} />}
-    </SafeAreaView>
+    </View>
   );
 }
 
 export default function App() {
   const [fontsLoaded] = useFonts({
-    Anton: require("./assets/fonts/Anton-Regular.ttf"),
-    Poppins: require("./assets/fonts/Poppins-Regular.ttf"),
-    "Poppins-Medium": require("./assets/fonts/Poppins-Medium.ttf"),
-    "Poppins-SemiBold": require("./assets/fonts/Poppins-SemiBold.ttf"),
-    "Poppins-Bold": require("./assets/fonts/Poppins-Bold.ttf"),
+    "Fredoka-Medium": require("./assets/fonts/Fredoka-Medium.ttf"),
+    "Fredoka-SemiBold": require("./assets/fonts/Fredoka-SemiBold.ttf"),
+    "Fredoka-Bold": require("./assets/fonts/Fredoka-Bold.ttf"),
+    Nunito: require("./assets/fonts/Nunito-Regular.ttf"),
+    "Nunito-Medium": require("./assets/fonts/Nunito-Medium.ttf"),
+    "Nunito-SemiBold": require("./assets/fonts/Nunito-SemiBold.ttf"),
+    "Nunito-Bold": require("./assets/fonts/Nunito-Bold.ttf"),
   });
 
   // hold on the sand background rather than flashing unstyled text

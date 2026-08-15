@@ -540,3 +540,414 @@ export function Sprout({ size, style }) {
     </Art>
   );
 }
+
+/* ------------------------------------------------------------------
+   SWEEP-THE-MESS tools — one per world.
+   Kitchen: broom + dustpan. Yard: rake + garden bag. Party: vacuum.
+------------------------------------------------------------------- */
+
+/* ---------- dustpan (fill 0..1 shows the crumbs riding inside) ---------- */
+export function Dustpan({ size, style, fill = 0, tilt = 0, hue = T.pinkDeep }) {
+  const level = Math.max(0, Math.min(1, fill));
+  return (
+    <Art size={size} style={style}>
+      <G rotation={tilt} origin="50, 62">
+        {/* handle, angled up and back from the scoop */}
+        <Path d="M68 50 Q88 42 90 18" stroke={WOOD} strokeWidth="9" fill="none" strokeLinecap="round" />
+        <Path d="M68 50 Q88 42 90 18" stroke={WOOD_DARK} strokeWidth="3" fill="none" strokeLinecap="round" opacity={0.45} />
+        {/* scoop: wide open mouth at the front, narrowing towards the back */}
+        <Path d="M8 78 L76 78 L64 44 L22 44 Z" fill={T.sky} stroke={T.skyDeep} strokeWidth="3" strokeLinejoin="round" />
+        {/* collected mess riding in the scoop */}
+        {level > 0 && (
+          <Path
+            d={`M12 77 L72 77 L${69 - level * 4} ${77 - level * 27} L${17 + level * 4} ${77 - level * 27} Z`}
+            fill={hue}
+            opacity={0.92}
+          />
+        )}
+        {/* the thin lip that lies flat on the floor */}
+        <Path d="M4 78 H80 L76 88 Q40 92 8 88 Z" fill={T.skyDeep} />
+        <Path d="M4 78 H80" stroke={T.ink} strokeWidth="1.5" opacity={0.22} />
+      </G>
+    </Art>
+  );
+}
+
+/* ---------- rake (wide fan of springy tines) ---------- */
+export function Rake({ size, style, tilt = 0 }) {
+  return (
+    <Art size={size} style={style}>
+      <G rotation={tilt} origin="50, 50">
+        <Rect x="46" y="4" width="8" height="46" rx="4" fill={WOOD} />
+        <Rect x="46" y="4" width="3.5" height="46" rx="2" fill={WOOD_DARK} opacity={0.5} />
+        <Rect x="40" y="44" width="20" height="9" rx="4.5" fill={WOOD_DARK} />
+        {/* tines splay out from the neck down to the ground */}
+        {[-32, -21, -10, 0, 10, 21, 32].map((dx) => (
+          <Path
+            key={dx}
+            d={`M50 53 Q${50 + dx * 0.55} 72 ${50 + dx} 90`}
+            stroke={T.skyDeep}
+            strokeWidth="4"
+            fill="none"
+            strokeLinecap="round"
+          />
+        ))}
+        <Path d="M18 88 Q50 80 82 88" stroke={T.skyDeep} strokeWidth="3" fill="none" opacity={0.5} />
+      </G>
+    </Art>
+  );
+}
+
+/* ---------- garden bag (open paper sack for the leaves) ---------- */
+export function GardenBag({ size, style, fill = 0 }) {
+  const level = Math.max(0, Math.min(1, fill));
+  return (
+    <Art size={size} style={style}>
+      {/* body */}
+      <Path d="M22 34 H78 L72 92 Q50 97 28 92 Z" fill={STRAW} />
+      <Path d="M22 34 H78 L72 92 Q50 97 28 92 Z" fill="none" stroke={STRAW_DARK} strokeWidth="3" />
+      <Path d="M36 40 V88 M50 40 V90 M64 40 V88" stroke={STRAW_DARK} strokeWidth="2" opacity={0.45} />
+      {/* rolled-open mouth */}
+      <Ellipse cx="50" cy="34" rx="28" ry="9" fill={STRAW_DARK} />
+      <Ellipse cx="50" cy="32" rx="24" ry="7" fill="#8A6B4A" opacity={0.55} />
+      {/* leaves poking out once it starts filling */}
+      {level > 0.15 && (
+        <>
+          <Ellipse cx="36" cy="27" rx="11" ry="7" fill={T.clayDeep} transform="rotate(-24 36 27)" />
+          <Ellipse cx="62" cy="26" rx="11" ry="7" fill={T.sageDeep} transform="rotate(20 62 26)" />
+        </>
+      )}
+      {level > 0.6 && <Ellipse cx="50" cy="20" rx="11" ry="7" fill="#C4762F" transform="rotate(-8 50 20)" />}
+    </Art>
+  );
+}
+
+/* ---------- handheld vacuum (party confetti duty) ---------- */
+export function Vacuum({ size, style, tilt = 0, fill = 0 }) {
+  const level = Math.max(0, Math.min(1, fill));
+  return (
+    <Art size={size} style={style}>
+      <G rotation={tilt} origin="50, 50">
+        {/* nozzle, pointing down-left into the mess */}
+        <Path d="M30 84 L14 96 L26 62 Z" fill={T.lavDeep} />
+        <Path d="M30 84 L14 96 L26 62 Z" fill="none" stroke={T.ink} strokeWidth="2" opacity={0.35} />
+        {/* body */}
+        <Rect x="22" y="30" width="52" height="40" rx="18" fill={T.lav} stroke={T.lavDeep} strokeWidth="3" />
+        {/* see-through canister filling with confetti */}
+        <Rect x="34" y="40" width="28" height="22" rx="8" fill="#FFFFFF" opacity={0.85} />
+        {level > 0 && (
+          <Rect x="34" y={62 - level * 22} width="28" height={level * 22} rx="6" fill={T.accent} opacity={0.55} />
+        )}
+        {/* handle + button */}
+        <Path d="M66 34 q22 6 14 34 q-4 12 -16 8" fill="none" stroke={T.lavDeep} strokeWidth="9" strokeLinecap="round" />
+        <Circle cx="70" cy="46" r="5" fill={T.accent} />
+      </G>
+    </Art>
+  );
+}
+
+/* ---------- balloon (party scene) ---------- */
+export function Balloon({ size, style, color = T.pink, deep = T.pinkDeep }) {
+  return (
+    <Art size={size} style={style}>
+      <Ellipse cx="50" cy="38" rx="27" ry="33" fill={color} stroke={deep} strokeWidth="2.5" />
+      <Ellipse cx="40" cy="26" rx="8" ry="11" fill="#FFFFFF" opacity={0.5} />
+      <Path d="M50 71 L44 79 L56 79 Z" fill={deep} />
+      <Path d="M50 79 q8 12 -2 21" stroke={deep} strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    </Art>
+  );
+}
+
+/* ---------- birthday cake (party scene) ---------- */
+export function Cake({ size, style }) {
+  return (
+    <Art size={size} style={style}>
+      {/* plate */}
+      <Ellipse cx="50" cy="88" rx="40" ry="7" fill="#FFFFFF" stroke={T.ink} strokeWidth="2" />
+      {/* layers */}
+      <Rect x="18" y="56" width="64" height="28" rx="7" fill={T.pink} stroke={T.pinkDeep} strokeWidth="2.5" />
+      <Rect x="24" y="38" width="52" height="22" rx="7" fill={T.butter} stroke={T.butterDeep} strokeWidth="2.5" />
+      {/* icing drips */}
+      <Path d="M24 44 q8 10 16 0 q8 10 16 0 q8 10 16 0 l0 -8 H24 Z" fill="#FFFFFF" opacity={0.85} />
+      {/* candle */}
+      <Rect x="46" y="18" width="8" height="20" rx="3" fill={T.sky} />
+      <Ellipse cx="50" cy="14" rx="5" ry="8" fill={T.accent} />
+      <Ellipse cx="50" cy="16" rx="2.5" ry="4" fill={T.butter} />
+      {/* sprinkles */}
+      <Circle cx="34" cy="68" r="3" fill={T.lavDeep} />
+      <Circle cx="52" cy="74" r="3" fill={T.skyDeep} />
+      <Circle cx="68" cy="66" r="3" fill={T.sageDeep} />
+    </Art>
+  );
+}
+
+/* ------------------------------------------------------------------
+   FOLD-THE-LAUNDRY props — sort, wash, fold, put away.
+------------------------------------------------------------------- */
+
+/* ---------- washing machine you can open, load and run ---------- */
+export function Washer({ size, style, open = false, spinning = false, load = 0 }) {
+  const dr = 30; // drum radius on the 100 grid
+  return (
+    <Art size={size} style={style}>
+      <Rect x="8" y="8" width="84" height="88" rx="14" fill="#FFFFFF" stroke={T.ink} strokeWidth="2.5" />
+      {/* control panel */}
+      <Rect x="16" y="14" width="68" height="14" rx="7" fill={T.blue} stroke={T.blueDeep} strokeWidth="1.5" />
+      <Circle cx="26" cy="21" r="4" fill={spinning ? T.accent : T.blueDeep} />
+      <Rect x="38" y="18" width="34" height="6" rx="3" fill="#FFFFFF" opacity={0.8} />
+      {/* drum */}
+      <Circle cx="50" cy="62" r={dr + 5} fill={T.blueDeep} opacity={0.35} />
+      <Circle cx="50" cy="62" r={dr} fill={open ? T.bg : T.blue} stroke={T.blueDeep} strokeWidth="2.5" />
+      {/* what is inside */}
+      {load > 0 && (
+        <>
+          <Ellipse cx="44" cy="70" rx="16" ry="10" fill={T.pink} opacity={0.9} />
+          <Ellipse cx="58" cy="64" rx="14" ry="9" fill="#FFFFFF" opacity={0.95} />
+        </>
+      )}
+      {spinning && (
+        <>
+          <Path d="M50 40 A22 22 0 0 1 72 62" stroke="#FFFFFF" strokeWidth="5" fill="none" strokeLinecap="round" opacity={0.9} />
+          <Path d="M50 84 A22 22 0 0 1 28 62" stroke="#FFFFFF" strokeWidth="5" fill="none" strokeLinecap="round" opacity={0.9} />
+        </>
+      )}
+      {/* glass door — swings open to the right */}
+      {!open && (
+        <>
+          <Circle cx="50" cy="62" r={dr} fill="#FFFFFF" opacity={0.35} />
+          <Path d="M36 50 A18 18 0 0 1 48 44" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" opacity={0.9} />
+        </>
+      )}
+      <Circle cx="50" cy="62" r={dr + 5} fill="none" stroke={T.ink} strokeWidth="2" />
+      {open && <Path d={`M82 62 a ${dr} ${dr} 0 0 1 -2 -18`} stroke={T.blueDeep} strokeWidth="4" fill="none" strokeLinecap="round" />}
+    </Art>
+  );
+}
+
+/* ---------- chest of drawers (folded things live here) ---------- */
+export function Dresser({ size, style, open = false }) {
+  return (
+    <Art size={size} style={style}>
+      <Rect x="10" y="20" width="80" height="70" rx="8" fill={T.wood} stroke={T.ink} strokeWidth="2.5" />
+      <Rect x="6" y="14" width="88" height="10" rx="5" fill="#FFFFFF" stroke={T.ink} strokeWidth="2" />
+      {/* top drawer — slides out when something is going in */}
+      <Rect
+        x={open ? 2 : 16}
+        y="30"
+        width={open ? 96 : 68}
+        height="24"
+        rx="6"
+        fill={T.woodDeep}
+        stroke={T.ink}
+        strokeWidth="2"
+      />
+      <Rect x={open ? 40 : 42} y="40" width="20" height="5" rx="2.5" fill="#FFFFFF" opacity={0.85} />
+      {open && <Rect x="8" y="34" width="84" height="9" rx="4" fill={T.bg} opacity={0.9} />}
+      {/* bottom drawer */}
+      <Rect x="16" y="60" width="68" height="24" rx="6" fill={T.woodDeep} stroke={T.ink} strokeWidth="2" />
+      <Rect x="42" y="70" width="20" height="5" rx="2.5" fill="#FFFFFF" opacity={0.85} />
+      {/* legs */}
+      <Rect x="16" y="90" width="8" height="8" rx="3" fill={T.woodDeep} />
+      <Rect x="76" y="90" width="8" height="8" rx="3" fill={T.woodDeep} />
+    </Art>
+  );
+}
+
+/* ---------- clothes rail (hung things live here) ---------- */
+export function ClothesRack({ size, style }) {
+  return (
+    <Art size={size} style={style}>
+      <Rect x="6" y="20" width="88" height="7" rx="3.5" fill="#FFFFFF" stroke={T.ink} strokeWidth="2" />
+      <Path d="M14 24 V92 M86 24 V92" stroke={T.woodDeep} strokeWidth="6" strokeLinecap="round" />
+      <Path d="M8 94 H30 M70 94 H92" stroke={T.woodDeep} strokeWidth="6" strokeLinecap="round" />
+    </Art>
+  );
+}
+
+/* ---------- coat hanger, optionally wearing something ---------- */
+export function Hanger({ size, style, garment = null, trim = T.blueDeep }) {
+  return (
+    <Art size={size} style={style}>
+      {garment && (
+        <Path d="M26 44 L40 34 Q50 40 60 34 L74 44 L68 52 L64 48 V86 Q50 91 36 86 V48 L32 52 Z" fill={garment} stroke={trim} strokeWidth="2.5" strokeLinejoin="round" />
+      )}
+      <Path d="M50 18 q10 0 10 8 t-10 8" stroke={T.ink} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      <Path d="M50 34 L20 50 H80 Z" fill="none" stroke={T.ink} strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" />
+    </Art>
+  );
+}
+
+/* ---------- the fold arrow that shows which way to drag ---------- */
+export function FoldArrow({ size, style, dir = "right" }) {
+  const rot = { right: 0, left: 180, up: -90, down: 90 }[dir] ?? 0;
+  return (
+    <Art size={size} style={style}>
+      <G rotation={rot} origin="50, 50">
+        <Path
+          d="M14 50 H62"
+          stroke={T.accent}
+          strokeWidth="12"
+          strokeLinecap="round"
+          fill="none"
+          opacity={0.92}
+        />
+        <Path d="M58 28 L88 50 L58 72 Z" fill={T.accent} opacity={0.92} />
+      </G>
+    </Art>
+  );
+}
+
+/* ------------------------------------------------------------------
+   BRUSH-THE-TEETH props — floss, tap, cup.
+------------------------------------------------------------------- */
+
+/* ---------- floss pick (the little Y-shaped one kids can hold) ---------- */
+export function FlossPick({ size, style, tilt = 0 }) {
+  return (
+    <Art size={size} style={style}>
+      <G rotation={tilt} origin="50, 50">
+        {/* handle tapering to a point */}
+        <Path d="M46 96 L54 96 L56 52 L44 52 Z" fill={T.blue} />
+        <Path d="M46 96 L50 96 L51 52 L44 52 Z" fill={T.blueDeep} opacity={0.45} />
+        {/* the two prongs */}
+        <Path d="M44 52 L34 18" stroke={T.blue} strokeWidth="7" strokeLinecap="round" />
+        <Path d="M56 52 L66 18" stroke={T.blue} strokeWidth="7" strokeLinecap="round" />
+        {/* the thread between them */}
+        <Path d="M34 18 L66 18" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+        <Path d="M34 18 L66 18" stroke={T.ink} strokeWidth="1" strokeLinecap="round" opacity={0.35} />
+      </G>
+    </Art>
+  );
+}
+
+/* ---------- tap: spout, turnable handle, and a stream when it runs ---------- */
+export function Faucet({ size, style, running = false, turn = 0 }) {
+  return (
+    <Art size={size} style={style}>
+      {/* wall plate + spout */}
+      <Rect x="8" y="18" width="18" height="26" rx="7" fill="#CFD8DE" stroke={T.ink} strokeWidth="2" />
+      <Path d="M20 26 H56 Q70 26 70 40 V50" stroke="#DDE4E9" strokeWidth="13" fill="none" strokeLinecap="round" />
+      <Path d="M20 26 H56 Q70 26 70 40 V50" stroke={T.ink} strokeWidth="2" fill="none" strokeLinecap="round" opacity={0.35} />
+      {/* handle — turns as it opens */}
+      <G rotation={turn} origin="20, 16">
+        <Rect x="6" y="12" width="28" height="8" rx="4" fill={T.blueDeep} stroke={T.ink} strokeWidth="1.5" />
+        <Circle cx="20" cy="16" r="6" fill="#FFFFFF" stroke={T.ink} strokeWidth="2" />
+      </G>
+      {running && (
+        <>
+          <Path d="M70 52 V96" stroke={T.blue} strokeWidth="11" strokeLinecap="round" opacity={0.85} />
+          <Path d="M66 60 V88" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity={0.75} />
+        </>
+      )}
+    </Art>
+  );
+}
+
+/* ---------- rinsing cup ---------- */
+export function Cup({ size, style, fill = 0, tilt = 0 }) {
+  const level = Math.max(0, Math.min(1, fill));
+  return (
+    <Art size={size} style={style}>
+      <G rotation={tilt} origin="50, 60">
+        {level > 0 && (
+          <Path
+            d={`M${30 + (1 - level) * 4} ${86 - level * 46} H${70 - (1 - level) * 4} L68 88 Q50 92 32 88 Z`}
+            fill={T.blue}
+            opacity={0.95}
+          />
+        )}
+        <Path d="M28 34 H72 L68 88 Q50 93 32 88 Z" fill="none" stroke={T.ink} strokeWidth="2.5" strokeLinejoin="round" />
+        <Path d="M28 34 H72 L70 46 H30 Z" fill={T.pink} opacity={0.55} />
+        <Ellipse cx="50" cy="34" rx="22" ry="6" fill="#FFFFFF" stroke={T.ink} strokeWidth="2.5" />
+      </G>
+    </Art>
+  );
+}
+
+/* ------------------------------------------------------------------
+   SORT-BY-COLOUR objects.
+
+   Every one of these takes its colour from the basket it belongs to,
+   so a blue duck is unmistakably blue. Objects with a colour of their
+   own (a carrot, a milk carton) can never be sorted honestly.
+------------------------------------------------------------------- */
+
+export function Ball({ size, style, color = T.blue, deep = T.blueDeep }) {
+  return (
+    <Art size={size} style={style}>
+      <Circle cx="50" cy="52" r="38" fill={color} stroke={T.ink} strokeWidth="2.5" />
+      <Path d="M12 52 H88" stroke={deep} strokeWidth="7" />
+      <Path d="M18 34 Q50 44 82 34 M18 70 Q50 60 82 70" stroke={deep} strokeWidth="4" fill="none" opacity={0.75} />
+      <Ellipse cx="36" cy="34" rx="10" ry="7" fill="#FFFFFF" opacity={0.45} transform="rotate(-25 36 34)" />
+    </Art>
+  );
+}
+
+export function Block({ size, style, color = T.pink, deep = T.pinkDeep }) {
+  return (
+    <Art size={size} style={style}>
+      <Rect x="16" y="24" width="68" height="62" rx="10" fill={color} stroke={T.ink} strokeWidth="2.5" />
+      <Path d="M16 40 H84" stroke={deep} strokeWidth="4" opacity={0.6} />
+      <Rect x="34" y="48" width="32" height="30" rx="6" fill="#FFFFFF" opacity={0.75} />
+      <Path d="M42 72 V56 h10 a7 7 0 0 1 0 12 h-10" stroke={deep} strokeWidth="4.5" fill="none" strokeLinecap="round" />
+    </Art>
+  );
+}
+
+export function ToyCar({ size, style, color = T.yellow, deep = T.yellowDeep }) {
+  return (
+    <Art size={size} style={style}>
+      <Path d="M10 66 V52 q0 -6 8 -8 l14 -3 q10 -13 24 -13 t20 14 l8 3 q6 2 6 8 v13 z" fill={color} stroke={T.ink} strokeWidth="2.5" strokeLinejoin="round" />
+      <Path d="M40 30 q10 -6 20 2 l4 10 h-28 z" fill="#FFFFFF" opacity={0.8} />
+      <Circle cx="30" cy="70" r="12" fill={T.ink} />
+      <Circle cx="30" cy="70" r="5" fill="#FFFFFF" />
+      <Circle cx="70" cy="70" r="12" fill={T.ink} />
+      <Circle cx="70" cy="70" r="5" fill="#FFFFFF" />
+      <Path d="M12 58 H88" stroke={deep} strokeWidth="4" opacity={0.65} />
+    </Art>
+  );
+}
+
+export function Duck({ size, style, color = T.yellow, deep = T.yellowDeep }) {
+  return (
+    <Art size={size} style={style}>
+      <Ellipse cx="48" cy="64" rx="34" ry="24" fill={color} stroke={T.ink} strokeWidth="2.5" />
+      <Path d="M60 46 q22 -6 22 12" fill={color} stroke={T.ink} strokeWidth="2.5" />
+      <Circle cx="68" cy="36" r="18" fill={color} stroke={T.ink} strokeWidth="2.5" />
+      <Path d="M84 34 q12 2 10 9 q-6 4 -12 0 z" fill={T.accent} stroke={T.ink} strokeWidth="2" />
+      <Circle cx="72" cy="31" r="3.5" fill={T.ink} />
+      <Path d="M26 60 q14 -8 26 2 q-12 12 -26 -2 z" fill={deep} opacity={0.75} />
+    </Art>
+  );
+}
+
+export function Bird({ size, style, color = T.blue, deep = T.blueDeep }) {
+  return (
+    <Art size={size} style={style}>
+      <Ellipse cx="46" cy="58" rx="30" ry="26" fill={color} stroke={T.ink} strokeWidth="2.5" />
+      <Circle cx="64" cy="34" r="17" fill={color} stroke={T.ink} strokeWidth="2.5" />
+      <Path d="M78 32 l14 5 l-14 6 z" fill={T.accent} stroke={T.ink} strokeWidth="1.5" strokeLinejoin="round" />
+      <Circle cx="68" cy="30" r="3.5" fill={T.ink} />
+      <Path d="M30 52 q16 -4 26 10 q-16 12 -26 -10 z" fill={deep} />
+      <Path d="M16 62 l-12 8 l14 2 z" fill={deep} stroke={T.ink} strokeWidth="1.5" strokeLinejoin="round" />
+      <Path d="M46 84 v8 M56 84 v8" stroke={T.accent} strokeWidth="4" strokeLinecap="round" />
+    </Art>
+  );
+}
+
+export function Beetle({ size, style, color = T.pink, deep = T.pinkDeep }) {
+  return (
+    <Art size={size} style={style}>
+      <Path d="M34 22 L24 10 M66 22 L76 10" stroke={T.ink} strokeWidth="3.5" strokeLinecap="round" />
+      <Circle cx="24" cy="9" r="4" fill={T.ink} />
+      <Circle cx="76" cy="9" r="4" fill={T.ink} />
+      <Path d="M18 56 L4 46 M18 68 L4 74 M82 56 L96 46 M82 68 L96 74" stroke={T.ink} strokeWidth="3.5" strokeLinecap="round" />
+      <Ellipse cx="50" cy="60" rx="33" ry="32" fill={color} stroke={T.ink} strokeWidth="2.5" />
+      <Path d="M50 28 V92" stroke={T.ink} strokeWidth="2.5" />
+      <Circle cx="34" cy="50" r="6" fill={deep} />
+      <Circle cx="66" cy="56" r="7" fill={deep} />
+      <Circle cx="42" cy="72" r="5" fill={deep} />
+      <Ellipse cx="50" cy="26" rx="17" ry="13" fill={T.ink} />
+    </Art>
+  );
+}

@@ -3,7 +3,9 @@
 
    Built on a pastel brand system: soft pastels dominate (~90%), hot
    orange is an accent only, ink-black text and 2px ink borders, sand
-   as the page base. Type is Anton (UPPERCASE display) + Poppins (body).
+   as the page base. Type is Fredoka (rounded display) + Nunito (body):
+   softer and bubblier than the brand's Anton/Poppins, because the app
+   is for two-year-olds and their parents, not a salon window.
 
    Adapted for a toddler app: the pastels and chunky playful shapes
    carry over directly; the voice stays gentle rather than cheeky,
@@ -58,24 +60,36 @@ export const T = {
 };
 
 /* --- type ---------------------------------------------------------
-   Anton is display only and ALWAYS uppercase, tight leading.
-   Poppins carries every piece of body copy. */
+   Fredoka is the display face: round, chunky and friendly, set in
+   sentence case (Anton's all-caps read as shouty on a toddler app).
+   Nunito carries body copy — it has the same soft, open terminals. */
 export const F = {
-  display: "Anton",
-  body: "Poppins",
-  bodyMedium: "Poppins-Medium",
-  bodySemi: "Poppins-SemiBold",
-  bodyBold: "Poppins-Bold",
+  display: "Fredoka-SemiBold",
+  displayBold: "Fredoka-Bold",
+  displaySoft: "Fredoka-Medium",
+  body: "Nunito",
+  bodyMedium: "Nunito-Medium",
+  bodySemi: "Nunito-SemiBold",
+  bodyBold: "Nunito-Bold",
 };
 
-/* Heading style helper — Anton is uppercase-only by brand rule. */
+/* Heading helper. Rounded faces have tall ascenders, so keep the
+   generous line-height; letters get a touch of air rather than the
+   tight tracking a condensed face wants. */
 export const heading = (size) => ({
   fontFamily: F.display,
   fontSize: size,
-  // Anton clips in RN below ~1.2 line-height — do not tighten this
-  lineHeight: size * 1.24,
-  letterSpacing: 0.4,
-  textTransform: "uppercase",
+  lineHeight: size * 1.26,
+  letterSpacing: 0.2,
+  color: T.ink,
+});
+
+/* The logo: bubblier still — heavier weight, a little more air. */
+export const logoType = (size) => ({
+  fontFamily: F.displayBold,
+  fontSize: size,
+  lineHeight: size * 1.2,
+  letterSpacing: 0.6,
   color: T.ink,
 });
 

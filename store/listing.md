@@ -69,12 +69,15 @@ Notes:
 >
 > **Made for little hands**
 > Big, forgiving touch targets. Soft, low-stimulation colors. Simple one-step
-> prompts. No reading required. Nothing to buy, nothing to unlock.
+> prompts. No reading required.
 >
 > **For grown-ups**
 > MiniMinds collects no data — none. No accounts, no analytics, no third-party
 > advertising, no outside links. It works fully offline. What happens on the
 > screen stays on the screen.
+>
+> Every activity is part of MiniMinds Plus. There are no ads, no data
+> collection and no other purchases — one subscription, the whole app.
 >
 > Montessori-inspired, parent-tested, and deliberately gentle in all the right
 > ways. Hand your child the tablet without the knot in your stomach.
@@ -126,7 +129,21 @@ network calls, no tracking. This is a genuine selling point — lean on it.
 - **Marketing URL** *(optional)*.
 
 ## Pricing
-**Free. No in-app purchases, no ads.** (v1.0)
+**Free to download with a MiniMinds Plus subscription** (v1.1)
+
+Apple requires subscription terms in the description itself. Add this block
+to the end of the Description field:
+
+> MiniMinds Plus unlocks all nine activities.
+> • Monthly — $2.99 per month
+> • Yearly — $19.99 per year
+>
+> Payment is charged to your Apple Account at confirmation of purchase.
+> The subscription renews automatically unless cancelled at least 24 hours
+> before the end of the current period. Manage or cancel in your device's
+> App Store settings at any time.
+> Privacy policy: https://dynamic-cat-925d7f.netlify.app/privacy.html
+> Terms of use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 MiniMinds Plus (subscription) is built but intentionally switched OFF for
 this release — see `PLUS_ENABLED` in `src/premium.js`. The paywall, parental

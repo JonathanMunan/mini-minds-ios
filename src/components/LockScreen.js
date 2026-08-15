@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { View, Text, Pressable, StyleSheet, Animated, Modal } from "react-native";
+import { View, Text, Pressable, StyleSheet, Animated } from "react-native";
 import { F, heading } from "../theme";
 
 /* Sleep mode — shown when the daily screen-time limit is reached.
@@ -28,8 +28,12 @@ export function LockScreen({ onGrownup }) {
   const scale = breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
   const glow = breathe.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0.85] });
 
+  /* Deliberately NOT a react-native <Modal>: iOS refuses to present a
+     second modal while one is up, so a Modal here silently swallowed
+     the parent gate and left grown-ups with no way back in. As a plain
+     absolute overlay (mounted outside the SafeAreaView so it still
+     covers the insets) the gate presents over it normally. */
   return (
-    <Modal transparent visible animationType="none" statusBarTranslucent onRequestClose={() => {}}>
     <Animated.View style={[styles.overlay, { opacity: fade }]}>
       {STARS.map(([x, y, s], i) => (
         <View
@@ -55,16 +59,21 @@ export function LockScreen({ onGrownup }) {
         <Text style={styles.grownText}>Grown-up? Tap here</Text>
       </Pressable>
     </Animated.View>
-    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   overlay: {
-    flex: 1,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: "#3B4A63",
     alignItems: "center",
     justifyContent: "center",
+    zIndex: 40,
+    elevation: 40,
   },
   title: { ...heading(28), color: "#FAF7F0", marginTop: 20 },
   sub: { fontSize: 16, color: "#C9D2E0", marginTop: 8, fontFamily: F.bodyMedium },

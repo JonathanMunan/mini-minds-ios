@@ -31,8 +31,10 @@ export const SKUS = {
 };
 const ALL_SKUS = Object.values(SKUS);
 
-const PAID_GAMES = ["water", "feed", "button", "shoe", "bed"];
-export const FREE_GAMES = ["sweep", "fold", "brush", "sort"];
+/* Every activity is part of Plus. There is no free tier: the app is a
+   subscription, so the home screen shows all nine behind the lock and
+   any tap opens the grown-ups gate and then the paywall. */
+export const FREE_GAMES = [];
 export const PLANS = [
   { id: "monthly", label: "Monthly", price: "$2.99", per: "per month" },
   { id: "yearly", label: "Yearly", price: "$19.99", per: "per year — save 44%", best: true },

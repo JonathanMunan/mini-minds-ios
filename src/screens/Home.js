@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet, Animated } from "react-native";
-import { T, F, heading, OUTLINE, RADIUS } from "../theme";
+import { T, F, heading, logoType, OUTLINE, RADIUS } from "../theme";
 import { fx, isSoundOn, setSoundOn } from "../feedback";
 import { usePremium, isFreeGame } from "../premium";
 import {
@@ -60,10 +60,12 @@ function GameCard({ game, index, onPick, onLockedPick, locked, completed }) {
         style={({ pressed }) => [
           styles.gameCard,
           { backgroundColor: game.color },
-          locked && { opacity: 0.55 },
           pressed && { transform: [{ translateY: 3 }] },
         ]}
       >
+        {/* Cards stay full-strength even though every activity is Plus:
+            dimming all nine made the whole shelf look broken rather than
+            inviting. The badge alone says it needs unlocking. */}
         <game.Icon size={s(84)} />
         <Text style={styles.gameName}>{game.name}</Text>
         {locked ? (
@@ -171,7 +173,7 @@ const styles = StyleSheet.create({
     ...OUTLINE,
     zIndex: 20,
   },
-  logo: { ...heading(fs(46)), letterSpacing: 1 },
+  logo: { ...logoType(fs(48)) },
   tagline: {
     color: T.accent,
     fontFamily: F.bodyBold,
