@@ -1,11 +1,19 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, StyleSheet, Modal } from "react-native";
+import { View, Text, Pressable, StyleSheet, Modal, Linking } from "react-native";
 import { T, F, heading } from "../theme";
 import { usePremium, PLANS } from "../premium";
 import { fx } from "../feedback";
 
+const EULA = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
+const PRIVACY = "https://dynamic-cat-925d7f.netlify.app/privacy.html";
+
 /* MiniMinds Plus paywall — always shown BEHIND the parental gate
-   (Kids Category rule: purchases must sit behind a grown-ups gate). */
+   (Kids Category rule: purchases must sit behind a grown-ups gate).
+
+   Guideline 3.1.2 requires the title, length and price of each plan plus
+   links to the Terms of Use and privacy policy, all on this screen. The
+   links only leave the app from behind the gate, which is what the Kids
+   Category asks for. */
 export function Paywall({ onClose }) {
   const { subscribe, restore } = usePremium();
   const [plan, setPlan] = useState("yearly");
@@ -76,6 +84,16 @@ export function Paywall({ onClose }) {
             settings. Managed by the App Store — MiniMinds never sees payment details.
           </Text>
 
+          <View style={styles.legalRow}>
+            <Pressable onPress={() => Linking.openURL(EULA)} hitSlop={8}>
+              <Text style={styles.legalLink}>Terms of Use</Text>
+            </Pressable>
+            <Text style={styles.legalDot}>·</Text>
+            <Pressable onPress={() => Linking.openURL(PRIVACY)} hitSlop={8}>
+              <Text style={styles.legalLink}>Privacy Policy</Text>
+            </Pressable>
+          </View>
+
           <View style={styles.footerRow}>
             <Pressable onPress={doRestore} hitSlop={10}>
               <Text style={styles.footerLink}>Restore purchases</Text>
@@ -130,6 +148,9 @@ const styles = StyleSheet.create({
   },
   ctaText: { fontSize: 17, fontFamily: F.bodyBold, color: T.ink },
   fine: { fontSize: 10.5, color: T.inkSoft, marginTop: 12, textAlign: "center", lineHeight: 15, fontFamily: F.body },
+  legalRow: { flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 10, gap: 8 },
+  legalLink: { fontSize: 12, color: T.inkSoft, fontFamily: F.bodySemi, textDecorationLine: "underline" },
+  legalDot: { fontSize: 12, color: T.inkSoft },
   footerRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 14, paddingHorizontal: 6 },
   footerLink: { fontSize: 14, color: T.accent, fontFamily: F.bodyBold },
 });
