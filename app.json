@@ -1,24 +1,56 @@
 {
   "expo": {
-    "name": "mini-minds-ios",
-    "slug": "mini-minds-ios",
-    "version": "1.0.0",
+    "name": "MiniMinds",
+    "slug": "miniminds",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.jonathanmunan.miniminds",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.jonathanmunan.miniminds",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FAF7F0",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#FAF7F0"
+        }
+      ],
+      "expo-audio",
+      "expo-asset",
+      "expo-font",
+      "expo-iap"
+    ],
+    "owner": "jonathanmunan",
+    "extra": {
+      "eas": {
+        "projectId": "c43737f6-1c6c-4008-953a-9b23a33bb192"
+      }
     }
   }
 }

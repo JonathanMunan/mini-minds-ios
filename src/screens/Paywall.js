@@ -1,0 +1,135 @@
+import React, { useState } from "react";
+import { View, Text, Pressable, StyleSheet, Modal } from "react-native";
+import { T, F, heading } from "../theme";
+import { usePremium, PLANS } from "../premium";
+import { fx } from "../feedback";
+
+/* MiniMinds Plus paywall — always shown BEHIND the parental gate
+   (Kids Category rule: purchases must sit behind a grown-ups gate). */
+export function Paywall({ onClose }) {
+  const { subscribe, restore } = usePremium();
+  const [plan, setPlan] = useState("yearly");
+  const [busy, setBusy] = useState(false);
+
+  const start = async () => {
+    if (busy) return;
+    setBusy(true);
+    const ok = await subscribe(plan);
+    setBusy(false);
+    if (ok) {
+      fx("complete");
+      onClose();
+    }
+  };
+
+  const doRestore = async () => {
+    if (busy) return;
+    setBusy(true);
+    const ok = await restore();
+    setBusy(false);
+    if (ok) onClose();
+  };
+
+  return (
+    <Modal transparent visible animationType="fade" statusBarTranslucent onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <View style={styles.card}>
+          <Text style={styles.flower}>🌼</Text>
+          <Text style={styles.title}>MiniMinds Plus</Text>
+          <Text style={styles.body}>
+            Unlock all nine calm activities — and every new one we add. Made by an
+            indie parent, not an ad company.
+          </Text>
+
+          <View style={styles.rows}>
+            <Text style={styles.row}>✓ All 9 activities, plus new ones as they arrive</Text>
+            <Text style={styles.row}>✓ Still no ads, no tracking, fully offline</Text>
+            <Text style={styles.row}>✓ Screen-time tools stay free for everyone</Text>
+          </View>
+
+          {PLANS.map((p) => {
+            const on = plan === p.id;
+            return (
+              <Pressable
+                key={p.id}
+                onPress={() => setPlan(p.id)}
+                style={[styles.plan, on && styles.planOn]}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.planLabel}>
+                    {p.label}
+                    {p.best ? "  ★ Best value" : ""}
+                  </Text>
+                  <Text style={styles.planPer}>{p.per}</Text>
+                </View>
+                <Text style={styles.planPrice}>{p.price}</Text>
+              </Pressable>
+            );
+          })}
+
+          <Pressable onPress={start} style={styles.cta} disabled={busy}>
+            <Text style={styles.ctaText}>{busy ? "One moment…" : "Start Plus"}</Text>
+          </Pressable>
+
+          <Text style={styles.fine}>
+            Auto-renews until cancelled. Cancel anytime in your device's App Store
+            settings. Managed by the App Store — MiniMinds never sees payment details.
+          </Text>
+
+          <View style={styles.footerRow}>
+            <Pressable onPress={doRestore} hitSlop={10}>
+              <Text style={styles.footerLink}>Restore purchases</Text>
+            </Pressable>
+            <Pressable onPress={onClose} hitSlop={10}>
+              <Text style={styles.footerLink}>Not now</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(76,67,58,0.55)",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 22,
+  },
+  card: { backgroundColor: T.bg, borderRadius: 30, padding: 26, width: "100%", maxWidth: 430 },
+  flower: { fontSize: 40, alignSelf: "center", marginBottom: 4 },
+  title: { ...heading(26), textAlign: "center" },
+  body: { fontSize: 14, color: T.inkSoft, marginTop: 8, textAlign: "center", lineHeight: 20, fontFamily: F.body },
+  rows: { marginVertical: 18, gap: 7 },
+  row: { fontSize: 14, color: T.ink, lineHeight: 20, fontFamily: F.bodyMedium },
+  plan: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: T.card,
+    borderRadius: 18,
+    borderWidth: 2.5,
+    borderColor: T.wood,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    marginBottom: 10,
+  },
+  planOn: { borderColor: T.sageDeep, backgroundColor: "#EEF2E4" },
+  planLabel: { fontSize: 16, fontFamily: F.bodyBold, color: T.ink },
+  planPer: { fontSize: 12.5, color: T.inkSoft, marginTop: 1, fontFamily: F.body },
+  planPrice: { fontSize: 18, fontFamily: F.bodyBold, color: T.accent },
+  cta: {
+    backgroundColor: T.sage,
+    borderRadius: 20,
+    paddingVertical: 16,
+    alignItems: "center",
+    marginTop: 6,
+    borderWidth: 2.5,
+    borderColor: T.sageDeep,
+  },
+  ctaText: { fontSize: 17, fontFamily: F.bodyBold, color: T.ink },
+  fine: { fontSize: 10.5, color: T.inkSoft, marginTop: 12, textAlign: "center", lineHeight: 15, fontFamily: F.body },
+  footerRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 14, paddingHorizontal: 6 },
+  footerLink: { fontSize: 14, color: T.accent, fontFamily: F.bodyBold },
+});
