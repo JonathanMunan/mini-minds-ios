@@ -111,6 +111,10 @@ export function WaterGame({ onDone, onHome }) {
 
   const { w, h } = dims;
   const soilY = h * (isTablet ? 0.78 : 0.74);
+  /* Plants root a little way INTO the soil field. Rooting them exactly at
+     soilY put every sprout in the fence line, which reads as growing
+     through the pickets. */
+  const bedY = soilY + (h - soilY) * 0.34;
   const maxStem = h * (isTablet ? 0.3 : 0.2);
   const cx = canX == null ? w / 2 : canX;
   const canY = h * 0.3;
@@ -127,16 +131,16 @@ export function WaterGame({ onDone, onHome }) {
       {plots.map((g, i) => {
         const px = PLOT_X[i] * w;
         const stemH = g * maxStem;
-        const topY = soilY - stemH;
+        const topY = bedY - stemH;
         const leaf = Math.max(0, Math.min(1, (g - 0.3) / 0.4));
         const flower = Math.max(0, Math.min(1, (g - 0.6) / 0.4));
         return (
           <View key={`${cycle}-${i}`} pointerEvents="none">
             {/* mound */}
-            <View style={[styles.mound, { left: px - 34, top: soilY - 8 }]} />
+            <View style={[styles.mound, { left: px - 34, top: bedY - 8 }]} />
             {/* sprout leaves when tiny */}
             {g < 0.3 && (
-              <View style={{ position: "absolute", left: px - s(16), top: soilY - s(30) }}>
+              <View style={{ position: "absolute", left: px - s(16), top: bedY - s(30) }}>
                 <Sprout size={s(32)} />
               </View>
             )}
@@ -160,7 +164,7 @@ export function WaterGame({ onDone, onHome }) {
               <View
                 style={[
                   styles.leaf,
-                  { left: px + 2, top: soilY - stemH * 0.5, transform: [{ scale: leaf }, { rotate: "-40deg" }] },
+                  { left: px + 2, top: bedY - stemH * 0.5, transform: [{ scale: leaf }, { rotate: "-40deg" }] },
                 ]}
               />
             )}
@@ -244,7 +248,7 @@ export function WaterGame({ onDone, onHome }) {
             backgroundColor: T.skyDeep,
             opacity: 0.85,
             transform: [
-              { translateY: drop.interpolate({ inputRange: [0, 1], outputRange: [0, soilY - (canY + 70)] }) },
+              { translateY: drop.interpolate({ inputRange: [0, 1], outputRange: [0, bedY - (canY + 70)] }) },
             ],
           }}
         />

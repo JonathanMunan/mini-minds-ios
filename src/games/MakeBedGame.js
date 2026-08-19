@@ -84,7 +84,7 @@ export function MakeBedGame({ onDone, onHome }) {
             const kx = g.bedLeft + k.fx * g.bedW;
             const ky = g.bedTop + k.fy * g.bedH;
             const d = Math.hypot(kx - x, ky - y);
-            return d < 52 ? { ...k, left: Math.max(0, k.left - 0.045) } : k;
+            return d < 68 ? { ...k, left: Math.max(0, k.left - 0.08) } : k;
           })
         );
       } else if (p === "blanket") {

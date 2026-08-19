@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { View, Text, StyleSheet } from "react-native";
+import Svg, { Path, Ellipse, Rect } from "react-native-svg";
 import { T } from "../theme";
 import { useStagePan } from "../hooks/useStagePan";
 import { Prompt } from "../components/Prompt";
@@ -14,16 +15,93 @@ import { RoomScene } from "../scenes";
    2. Drag each lace end UP to pull out a bunny ear.
    3. Wiggle the loops to snug the bow tight.
    A new sneaker colour every time. */
+/* Pastels but a notch stronger than the theme tints, so the toe cap,
+   collar and heel band actually read against the body colour. */
 const SHOES = [
-  { body: T.sky, deep: T.skyDeep },
-  { body: T.blush, deep: T.blushDeep },
-  { body: T.sage, deep: T.sageDeep },
-  { body: T.butter, deep: T.butterDeep },
+  { body: "#A5CBE7", deep: "#5B8DB8" },
+  { body: "#F2BBAA", deep: "#CE7B62" },
+  { body: "#B5D8A8", deep: "#7BA96B" },
+  { body: "#F6DE9C", deep: "#D4A94E" },
 ];
 const LACE = "#FFFDF8";
 const ROWS = 5; // eyelet rows → 4 zig-zag segments
 const SEGS = ROWS - 1;
 const EAR_MIN = 46; // drag height needed to keep a bunny ear
+
+/* The sneaker seen from above — the kid's own view while tying. Collar
+   (ankle opening) at the top where the bow goes, lacing panel down the
+   instep, rounded toe at the bottom. viewBox is 228×330; callers map
+   shoeTop→y56 and shoeTop+bodyH→y256 so the eyelet grid lands on the
+   vamp panel. */
+function SneakerBody({ left, top, w, h, tilt, body, deep }) {
+  return (
+    <Svg
+      pointerEvents="none"
+      width={w}
+      height={h}
+      viewBox="0 0 228 330"
+      preserveAspectRatio="none"
+      style={{ position: "absolute", left, top, transform: [{ rotate: `${tilt}deg` }] }}
+    >
+      {/* rubber sole rim peeking out around the upper */}
+      <Path
+        d="M58 24 C72 0 156 0 170 24 C188 46 198 68 203 96 C212 142 216 192 216 236 C216 280 204 310 168 320 Q114 330 60 320 C24 310 12 280 12 236 C12 192 16 142 25 96 C30 68 40 46 58 24 Z"
+        fill={LACE}
+        stroke={deep}
+        strokeWidth={4}
+      />
+      {/* upper: narrow heel widening to the ball, flat rounded toe */}
+      <Path
+        d="M66 34 C78 14 150 14 162 34 C178 54 188 72 193 96 C201 140 206 190 206 234 C206 272 196 300 162 308 Q114 316 66 308 C32 300 22 272 22 234 C22 190 27 140 35 96 C40 72 50 54 66 34 Z"
+        fill={body}
+        stroke={deep}
+        strokeWidth={5}
+      />
+      {/* heel band around the collar */}
+      <Path
+        d="M66 34 C78 14 150 14 162 34 C170 44 176 54 180 66 Q114 84 48 66 C52 54 58 44 66 34 Z"
+        fill={deep}
+        opacity={0.3}
+      />
+      {/* toe cap */}
+      <Path
+        d="M25 244 Q114 212 203 244 C202 272 194 298 162 307 Q114 315 66 307 C34 298 24 272 25 244 Z"
+        fill={deep}
+        opacity={0.5}
+      />
+      {/* stitching around the toe cap */}
+      <Path
+        d="M30 252 Q114 220 198 252"
+        fill="none"
+        stroke={LACE}
+        strokeWidth={3}
+        strokeDasharray="9 7"
+        strokeLinecap="round"
+        opacity={0.8}
+      />
+      {/* vamp — the lacing panel the eyelets sit on */}
+      <Path
+        d="M76 70 L152 70 C166 70 174 80 176 96 L190 220 C192 240 180 250 164 252 L64 252 C48 250 36 240 38 220 L52 96 C54 80 62 70 76 70 Z"
+        fill={LACE}
+        opacity={0.5}
+      />
+      <Path
+        d="M76 70 L152 70 C166 70 174 80 176 96 L190 220 C192 240 180 250 164 252 L64 252 C48 250 36 240 38 220 L52 96 C54 80 62 70 76 70 Z"
+        fill="none"
+        stroke={deep}
+        strokeWidth={3}
+        opacity={0.65}
+      />
+      {/* tongue peeking out above the panel */}
+      <Rect x={86} y={50} width={56} height={30} rx={14} fill={deep} opacity={0.6} />
+      {/* heel tab */}
+      <Rect x={102} y={8} width={24} height={14} rx={7} fill={deep} />
+      {/* collar — the ankle opening */}
+      <Ellipse cx={114} cy={44} rx={48} ry={17} fill={T.card} stroke={deep} strokeWidth={4.5} />
+      <Ellipse cx={114} cy={46} rx={33} ry={10} fill={deep} opacity={0.4} />
+    </Svg>
+  );
+}
 
 /* a lace segment drawn between two points */
 function LaceBar({ from, to, opacity = 1 }) {
@@ -74,15 +152,31 @@ export function ShoeGame({ onDone, onHome }) {
   const { w, h } = dims;
   const cx = w / 2;
   const SHOE_W = Math.min(w * 0.84, s(330));
-  const shoeTop = h * 0.38;
-  const bodyH = s(190);
-  const Lx = cx - SHOE_W / 2 + s(56);
-  const Rx = cx + SHOE_W / 2 - s(56);
+  const shoeTop = h * 0.36;
+  const bodyH = s(230);
+  const Lx = cx - SHOE_W / 2 + s(100);
+  const Rx = cx + SHOE_W / 2 - s(100);
+  // Sneaker art frame: eyelet columns sit at viewBox x 48/180 (66 units
+  // off center) and the grid spans viewBox y 56→256, so px-per-unit is
+  // derived per axis and the Svg stretches (preserveAspectRatio="none").
+  const shoeUX = (SHOE_W / 2 - s(100)) / 66; // horizontal px per unit
+  const shoeUY = bodyH / 200; // vertical px per unit
+  // The whole sneaker sits tilted like a shoe dropped on the floor; the
+  // Svg rotates around its own center, so every gameplay point rotates
+  // around that same center to stay glued to the art.
+  const TILT = 18;
+  const tiltRad = (TILT * Math.PI) / 180;
+  const tiltC = { x: cx, y: shoeTop + (330 / 2 - 56) * shoeUY };
+  const tiltP = (p) => ({
+    x: tiltC.x + (p.x - tiltC.x) * Math.cos(tiltRad) - (p.y - tiltC.y) * Math.sin(tiltRad),
+    y: tiltC.y + (p.x - tiltC.x) * Math.sin(tiltRad) + (p.y - tiltC.y) * Math.cos(tiltRad),
+  });
   const rowY = (i) => shoeTop + s(30) + i * ((bodyH - s(60)) / (ROWS - 1));
-  const eyelet = (i) => (i % 2 === 0 ? { x: Lx, y: rowY(i) } : { x: Rx, y: rowY(i) }); // zig-zag L→R→L→R
-  const collarY = shoeTop - 6;
-  const anchorL = { x: cx - 46, y: collarY };
-  const anchorR = { x: cx + 46, y: collarY };
+  const eyelet = (i) => tiltP(i % 2 === 0 ? { x: Lx, y: rowY(i) } : { x: Rx, y: rowY(i) }); // zig-zag L→R→L→R
+  const collarTop = tiltP({ x: cx, y: shoeTop - 6 });
+  const collarY = collarTop.y;
+  const anchorL = tiltP({ x: cx - 46, y: shoeTop - 6 });
+  const anchorR = tiltP({ x: cx + 46, y: shoeTop - 6 });
 
   const geomRef = useRef({});
   geomRef.current = { eyelet, anchorL, anchorR, seg, earL, earR, phase };
@@ -202,31 +296,16 @@ export function ShoeGame({ onDone, onHome }) {
       {...pan.panHandlers}
     >
       <RoomScene w={w} h={h} floorY={shoeTop + bodyH + s(30)} wall={T.pink} decor="hooks" />
-      {/* shoe body */}
-      <View
-        pointerEvents="none"
-        style={[
-          styles.body,
-          {
-            left: cx - SHOE_W / 2,
-            top: shoeTop,
-            width: SHOE_W,
-            height: bodyH,
-            backgroundColor: shoe.body,
-            borderColor: shoe.deep,
-          },
-        ]}
-      >
-        <View style={[styles.tongue, { backgroundColor: shoe.deep }]} />
-        <View style={[styles.toeCap, { backgroundColor: shoe.deep }]} />
-      </View>
-      {/* sole */}
-      <View
-        pointerEvents="none"
-        style={[styles.sole, { left: cx - SHOE_W / 2 - 8, top: shoeTop + bodyH - 6, width: SHOE_W + 16 }]}
-      >
-        <View style={styles.soleTread} />
-      </View>
+      {/* shoe body — top-down sneaker; viewBox maps shoeTop→y56, shoeTop+bodyH→y256 */}
+      <SneakerBody
+        left={cx - 114 * shoeUX}
+        top={shoeTop - 56 * shoeUY}
+        w={228 * shoeUX}
+        h={330 * shoeUY}
+        tilt={TILT}
+        body={shoe.body}
+        deep={shoe.deep}
+      />
 
       {/* committed lace segments */}
       {committed.map(([a, b], i) => (
@@ -301,13 +380,13 @@ export function ShoeGame({ onDone, onHome }) {
           {(phase === "cinch" || done) && (
             <View
               pointerEvents="none"
-              style={[styles.knot, { left: cx - 13, top: collarY - 12, opacity: 0.35 + cinch * 0.65 }]}
+              style={[styles.knot, { left: collarTop.x - 13, top: collarY - 12, opacity: 0.35 + cinch * 0.65 }]}
             />
           )}
           {done && (
             <>
-              <Text pointerEvents="none" style={{ position: "absolute", left: cx - 92, top: collarY - 96, fontSize: 26 }}>✨</Text>
-              <Text pointerEvents="none" style={{ position: "absolute", left: cx + 62, top: collarY - 80, fontSize: 22 }}>✨</Text>
+              <Text pointerEvents="none" style={{ position: "absolute", left: collarTop.x - 92, top: collarY - 96, fontSize: 26 }}>✨</Text>
+              <Text pointerEvents="none" style={{ position: "absolute", left: collarTop.x + 62, top: collarY - 80, fontSize: 22 }}>✨</Text>
             </>
           )}
         </>
@@ -320,37 +399,6 @@ export function ShoeGame({ onDone, onHome }) {
 }
 
 const styles = StyleSheet.create({
-  body: {
-    position: "absolute",
-    borderTopLeftRadius: 64,
-    borderTopRightRadius: 64,
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
-    borderWidth: 5,
-    overflow: "hidden",
-  },
-  tongue: { position: "absolute", alignSelf: "center", top: 0, width: 130, height: "100%", opacity: 0.25 },
-  toeCap: {
-    position: "absolute",
-    bottom: -20,
-    alignSelf: "center",
-    width: "92%",
-    height: 58,
-    borderTopLeftRadius: 60,
-    borderTopRightRadius: 60,
-    opacity: 0.4,
-  },
-  sole: {
-    position: "absolute",
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: T.wood,
-    borderWidth: 4,
-    borderColor: "#C4AC88",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
-  soleTread: { height: 5, borderRadius: 3, backgroundColor: "#C4AC88", opacity: 0.7 },
   eyelet: {
     position: "absolute",
     width: s(18),
