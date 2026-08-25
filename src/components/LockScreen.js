@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, Pressable, StyleSheet, Animated } from "react-native";
 import { F, heading } from "../theme";
+import { Momo } from "../momo";
 
 /* Sleep mode — shown when the daily screen-time limit is reached.
    A calm night scene the child can't dismiss; grown-ups tap through
@@ -51,7 +52,10 @@ export function LockScreen({ onGrownup }) {
         />
       ))}
 
-      <Animated.Text style={{ fontSize: 120, opacity: glow, transform: [{ scale }] }}>🌙</Animated.Text>
+      <Animated.Text style={{ position: "absolute", top: "14%", right: "16%", fontSize: 72, opacity: glow, transform: [{ scale }] }}>🌙</Animated.Text>
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <Momo pose="sleep" height={150} />
+      </Animated.View>
       <Text style={styles.title}>Time for a rest</Text>
       <Text style={styles.sub}>See you soon 💤</Text>
 

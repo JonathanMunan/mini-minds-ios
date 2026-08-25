@@ -12,6 +12,7 @@ import { Onboarding } from "./src/screens/Onboarding";
 import { ParentGate } from "./src/components/ParentGate";
 import { LockScreen } from "./src/components/LockScreen";
 import { ScreenTimeProvider, useScreenTime } from "./src/screenTime";
+import { Momo } from "./src/momo";
 import { PremiumProvider } from "./src/premium";
 import { SweepGame } from "./src/games/SweepGame";
 import { FoldGame } from "./src/games/FoldGame";
@@ -44,6 +45,37 @@ const GAME_COMPONENTS = {
   shoe: ShoeGame,
   bed: MakeBedGame,
 };
+
+/* Momo pops up from the corner to cheer every finished round — one
+   celebration wired in one place instead of nine. */
+function MomoCheerPop({ tick }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!tick) return;
+    a.setValue(0);
+    Animated.sequence([
+      Animated.spring(a, { toValue: 1, friction: 6, tension: 60, useNativeDriver: true }),
+      Animated.delay(1000),
+      Animated.timing(a, { toValue: 0, duration: 320, useNativeDriver: true }),
+    ]).start();
+  }, [a, tick]);
+  if (!tick) return null;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: "absolute",
+        bottom: -6,
+        right: 16,
+        opacity: a,
+        transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [150, 0] }) }],
+        zIndex: 30,
+      }}
+    >
+      <Momo pose="cheer" height={130} />
+    </Animated.View>
+  );
+}
 
 function ScreenFade({ screenKey, children }) {
   const a = useRef(new Animated.Value(0)).current;
@@ -105,7 +137,9 @@ function Root() {
     AsyncStorage.setItem(ONBOARDED_KEY, "1").catch(() => {});
   }, []);
 
+  const [cheerTick, setCheerTick] = useState(0);
   const handleDone = useCallback((id) => {
+    setCheerTick((t) => t + 1);
     setCompleted((s) => {
       if (s.has(id)) return s;
       const next = new Set(s).add(id);
@@ -153,6 +187,7 @@ function Root() {
             <ActiveGame key={screen} {...gameProps} />
           )}
         </ScreenFade>
+        {screen !== "home" && <MomoCheerPop tick={cheerTick} />}
       </SafeAreaView>
 
       {locked && <LockScreen onGrownup={() => setParentFlow("gate")} />}
