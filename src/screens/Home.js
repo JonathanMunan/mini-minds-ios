@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, StyleSheet, Animated, Image } from "react-native";
 import { T, F, heading, logoType, OUTLINE, RADIUS } from "../theme";
 import { fx, isSoundOn, setSoundOn } from "../feedback";
+import * as Speech from "expo-speech";
 import { usePremium, isFreeGame } from "../premium";
 import { MomoIdle, HOUSE } from "../momo";
 import {
@@ -124,12 +125,22 @@ export function Home({ onPick, completed, onOpenParent, onLockedPick }) {
   };
 
   const tapRoom = (room) => {
-    if (room.games.length === 1) pick(room.games[0]);
-    else {
-      fx("tap");
-      setRoomOpen(room);
-    }
+    fx("tap");
+    setRoomOpen(room);
   };
+
+  // Momo invites the child to pick a room — spoken once per visit home
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (isSoundOn()) {
+        Speech.speak("Pick a room!", { rate: 0.92, pitch: 1.5 });
+      }
+    }, 700);
+    return () => {
+      clearTimeout(t);
+      Speech.stop();
+    };
+  }, []);
 
   // aspect-fit the house against the space below the header,
   // anchored to the bottom so the garden meets the screen edge
@@ -167,6 +178,21 @@ export function Home({ onPick, completed, onOpenParent, onLockedPick }) {
           {ROOMS.map((r, i) => (
             <RoomGlow key={r.id} rect={roomRect(r)} index={i} />
           ))}
+
+          {/* Momo's speech bubble */}
+          <View
+            pointerEvents="none"
+            style={[
+              styles.bubble,
+              {
+                left: imgLeft + imgW * 0.06,
+                top: imgTop + imgH * 0.975 - imgH * 0.115 - s(46),
+              },
+            ]}
+          >
+            <Text style={styles.bubbleText}>Pick a room!</Text>
+            <View style={styles.bubbleTail} />
+          </View>
 
           {/* Momo waits by the garden path */}
           <MomoIdle
@@ -288,6 +314,29 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   headerWrap: { position: "absolute", top: 18, left: 0, right: 0, alignItems: "center", zIndex: 10 },
+  bubble: {
+    position: "absolute",
+    backgroundColor: T.card,
+    borderRadius: 16,
+    borderWidth: 2.5,
+    borderColor: T.ink,
+    paddingVertical: 7,
+    paddingHorizontal: 13,
+    zIndex: 5,
+  },
+  bubbleText: { fontFamily: F.display, fontSize: fs(15), color: T.ink },
+  bubbleTail: {
+    position: "absolute",
+    bottom: -8,
+    right: 22,
+    width: 14,
+    height: 14,
+    backgroundColor: T.card,
+    borderRightWidth: 2.5,
+    borderBottomWidth: 2.5,
+    borderColor: T.ink,
+    transform: [{ rotate: "45deg" }],
+  },
   logo: { ...logoType(fs(34)) },
   overlay: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, zIndex: 30 },
   dim: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(76,67,58,0.4)" },
