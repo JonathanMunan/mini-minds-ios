@@ -2,11 +2,13 @@ import React from "react";
 import { View, Text, Pressable, StyleSheet, Modal } from "react-native";
 import { T, F, heading } from "../theme";
 import { useScreenTime, LIMIT_OPTIONS } from "../screenTime";
+import { usePremium } from "../premium";
 
 const label = (m) => (m === 0 ? "Off" : m === 60 ? "1h" : m === 90 ? "1h 30m" : `${m}m`);
 
 export function ParentSettings({ onClose }) {
   const { limitMin, usedSec, setLimit, resetToday } = useScreenTime();
+  const { isPlus, devSetPlus } = usePremium();
   const usedMin = Math.floor(usedSec / 60);
   const pct = limitMin > 0 ? Math.min(1, usedSec / (limitMin * 60)) : 0;
 
@@ -47,6 +49,13 @@ export function ParentSettings({ onClose }) {
         <Pressable onPress={resetToday} style={styles.reset}>
           <Text style={styles.resetText}>Reset today's timer</Text>
         </Pressable>
+        {__DEV__ && devSetPlus && (
+          <Pressable onPress={() => devSetPlus(!isPlus)} style={styles.reset}>
+            <Text style={styles.resetText}>
+              [dev] MiniMinds Plus: {isPlus ? "ON — tap to turn off" : "OFF — tap to turn on"}
+            </Text>
+          </Pressable>
+        )}
         <Pressable onPress={onClose} style={styles.done}>
           <Text style={styles.doneText}>Done</Text>
         </Pressable>

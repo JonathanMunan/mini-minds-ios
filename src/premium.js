@@ -133,7 +133,21 @@ export function PremiumProvider({ children }) {
     }
   }, [refreshEntitlement, isPlus]);
 
-  return <Ctx.Provider value={{ ready, isPlus, subscribe, restore }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider
+      value={{
+        ready,
+        isPlus,
+        subscribe,
+        restore,
+        // Simulator/dev-only escape hatch: Expo Go has no StoreKit, so
+        // real purchases can't run there. Never exposed in release.
+        devSetPlus: __DEV__ ? persist : undefined,
+      }}
+    >
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 export function usePremium() {
