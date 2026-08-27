@@ -194,7 +194,12 @@ function Root() {
       {(parentFlow === "gate" || parentFlow === "paywall-gate") && (
         <ParentGate onPass={() => setParentFlow(gateTarget)} onCancel={() => setParentFlow(null)} />
       )}
-      {parentFlow === "settings" && <ParentSettings onClose={() => setParentFlow(null)} />}
+      {parentFlow === "settings" && (
+        <ParentSettings
+          onClose={() => setParentFlow(null)}
+          onOpenPaywall={() => setParentFlow("paywall")}
+        />
+      )}
       {parentFlow === "paywall" && <Paywall onClose={() => setParentFlow(null)} />}
     </View>
   );

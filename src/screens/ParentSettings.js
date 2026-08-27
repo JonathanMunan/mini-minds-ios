@@ -6,7 +6,7 @@ import { usePremium } from "../premium";
 
 const label = (m) => (m === 0 ? "Off" : m === 60 ? "1h" : m === 90 ? "1h 30m" : `${m}m`);
 
-export function ParentSettings({ onClose }) {
+export function ParentSettings({ onClose, onOpenPaywall }) {
   const { limitMin, usedSec, setLimit, resetToday } = useScreenTime();
   const { isPlus, devSetPlus } = usePremium();
   const usedMin = Math.floor(usedSec / 60);
@@ -46,6 +46,21 @@ export function ParentSettings({ onClose }) {
           })}
         </View>
 
+        <Text style={styles.section}>MiniMinds Plus</Text>
+        <View style={styles.plus}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.plusState}>{isPlus ? "Active" : "Not subscribed"}</Text>
+            <Text style={styles.plusHint}>
+              {isPlus
+                ? "Thank you! Manage or cancel anytime in your device's App Store settings."
+                : "Unlock all nine activities."}
+            </Text>
+          </View>
+          <Pressable onPress={onOpenPaywall} style={styles.plusBtn}>
+            <Text style={styles.plusBtnText}>{isPlus ? "View plan" : "See plans"}</Text>
+          </Pressable>
+        </View>
+
         <Pressable onPress={resetToday} style={styles.reset}>
           <Text style={styles.resetText}>Reset today's timer</Text>
         </Pressable>
@@ -82,7 +97,7 @@ const styles = StyleSheet.create({
   bar: { height: 10, borderRadius: 5, backgroundColor: T.wood, marginTop: 12, overflow: "hidden" },
   barFill: { height: "100%", backgroundColor: T.sageDeep, borderRadius: 5 },
   section: { fontSize: 12, color: T.accent, fontFamily: F.bodyBold, letterSpacing: 1, textTransform: "uppercase", marginBottom: 10 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 8 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 22 },
   chip: {
     paddingVertical: 12,
     paddingHorizontal: 18,
@@ -94,6 +109,24 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: T.sage, borderColor: T.sageDeep },
   chipText: { fontSize: 16, fontFamily: F.bodyBold, color: T.ink },
   chipTextOn: { color: T.ink },
+  plus: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: T.card,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 4,
+  },
+  plusState: { fontSize: 17, fontFamily: F.bodyBold, color: T.ink },
+  plusHint: { fontSize: 12.5, fontFamily: F.body, color: T.inkSoft, marginTop: 3, lineHeight: 17 },
+  plusBtn: {
+    backgroundColor: T.sage,
+    borderRadius: 14,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
+  },
+  plusBtnText: { fontSize: 15, fontFamily: F.bodyBold, color: T.ink },
   reset: { marginTop: 18, alignItems: "center", paddingVertical: 12 },
   resetText: { fontSize: 15, color: T.accent, fontFamily: F.bodyBold },
   done: {
