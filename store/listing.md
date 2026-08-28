@@ -135,7 +135,7 @@ Apple requires subscription terms in the description itself. Add this block
 to the end of the Description field:
 
 > MiniMinds Plus unlocks all nine activities.
-> • Monthly: $2.99 per month
+> • Monthly: $3.99 per month
 > • Yearly: $24.99 per year
 >
 > Payment is charged to your Apple Account at confirmation of purchase.
@@ -152,8 +152,8 @@ gate and lock badges all work; only the StoreKit call is stubbed.
 To turn it on for v1.1:
 1. App Store Connect → Agreements, Tax, and Banking → complete (required
    before any paid product can exist).
-2. Create two auto-renewable subscriptions in one group: monthly $2.99 and
-   yearly $19.99.
+2. Create two auto-renewable subscriptions in one group: monthly $3.99 and
+   yearly $24.99.
 3. Replace the stubbed `subscribe()` / `restore()` in `src/premium.js` with
    real StoreKit (react-native-iap or RevenueCat), needs a dev build, it
    cannot run in Expo Go.
