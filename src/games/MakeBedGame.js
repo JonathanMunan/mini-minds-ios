@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { View, Text, StyleSheet, Pressable, Animated } from "react-native";
+import Svg, { Path, G, Rect, Defs, LinearGradient, Stop } from "react-native-svg";
 import { T } from "../theme";
 import { useStagePan } from "../hooks/useStagePan";
 import { Prompt } from "../components/Prompt";
@@ -19,6 +20,7 @@ const BLANKETS = [
   { color: T.sage, deep: T.sageDeep },
 ];
 const WRINKLES = 12;
+const CREASE = "#9AA7B4"; // cool shadow: cloth shadows lean blue, not grey
 const FLUFFS = 5;
 
 function makeWrinkles() {
@@ -27,6 +29,8 @@ function makeWrinkles() {
     fx: 0.12 + Math.random() * 0.76, // fraction across sheet
     fy: 0.34 + Math.random() * 0.55, // fraction down sheet
     rot: -24 + Math.random() * 48,
+    curve: -1 + Math.random() * 2, // which way the crease bows
+    len: 0.75 + Math.random() * 0.5,
     left: 1, // 1 = fully wrinkled → 0 = smooth
   }));
 }
@@ -194,25 +198,73 @@ export function MakeBedGame({ onDone, onHome }) {
       <View
         pointerEvents="none"
         style={[styles.sheet, { left: bedLeft, top: bedTop, width: bedW, height: bedH }]}
+      />
+      {/* Creases live in their own overlay rather than inside the sheet's
+          border box, so what the child sees lines up exactly with what the
+          rub gesture hit-tests. */}
+      <Svg
+        pointerEvents="none"
+        width={bedW}
+        height={bedH}
+        style={{ position: "absolute", left: bedLeft, top: bedTop }}
       >
-        {/* wrinkles */}
-        {wrinkles.map((k) =>
-          k.left <= 0 ? null : (
-            <View
+        <Defs>
+          <LinearGradient id="mattress" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor={CREASE} stopOpacity="0.3" />
+            <Stop offset="0.13" stopColor={CREASE} stopOpacity="0.04" />
+            <Stop offset="0.87" stopColor={CREASE} stopOpacity="0.04" />
+            <Stop offset="1" stopColor={CREASE} stopOpacity="0.3" />
+          </LinearGradient>
+          <LinearGradient id="tuck" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={CREASE} stopOpacity="0.26" />
+            <Stop offset="1" stopColor={CREASE} stopOpacity="0" />
+          </LinearGradient>
+        </Defs>
+        {/* the mattress rounds off at its edges */}
+        <Rect x={0} y={0} width={bedW} height={bedH} rx={10} fill="url(#mattress)" />
+        {/* the top sheet is turned down below the pillow, which is the
+            cue that reads as "bed" rather than "white rectangle" */}
+        <Rect x={0} y={bedH * 0.2} width={bedW} height={s(26)} fill="url(#tuck)" />
+        <Path
+          d={`M ${s(8)} ${bedH * 0.2} Q ${bedW / 2} ${bedH * 0.2 + s(9)} ${bedW - s(8)} ${bedH * 0.2}`}
+          stroke={CREASE}
+          strokeWidth={s(4)}
+          strokeLinecap="round"
+          fill="none"
+          opacity={0.45}
+        />
+        {/* shadow the pillow casts down the sheet */}
+        <Rect x={bedW * 0.12} y={s(6)} width={bedW * 0.76} height={s(30)} rx={s(15)} fill={CREASE} opacity={0.16} />
+        {wrinkles.map((k) => {
+          if (k.left <= 0) return null;
+          const L = s(66) * k.len * (0.55 + k.left * 0.45);
+          const c = k.curve * (5 + 9 * k.left);
+          const t = s(3.6) * (0.55 + k.left * 0.45); // half-thickness at the belly
+          return (
+            <G
               key={k.id}
-              style={[
-                styles.wrinkle,
-                {
-                  left: k.fx * bedW - 26,
-                  top: k.fy * bedH,
-                  opacity: k.left * 0.65,
-                  transform: [{ rotate: `${k.rot}deg` }, { scaleX: 0.4 + k.left * 0.6 }],
-                },
-              ]}
-            />
-          )
-        )}
-      </View>
+              transform={`translate(${k.fx * bedW}, ${k.fy * bedH}) rotate(${k.rot})`}
+              opacity={k.left}
+            >
+              {/* A crease tapers to nothing at both ends, which a stroke
+                  cannot do, so each one is a filled lens: shadow above,
+                  a thinner lit ridge tucked just below it. */}
+              <Path
+                d={`M ${-L / 2} 0 Q 0 ${-c - t} ${L / 2} 0 Q 0 ${-c + t} ${-L / 2} 0 Z`}
+                fill={CREASE}
+                opacity={0.58}
+              />
+              <Path
+                d={`M ${-L / 2 + t} ${t * 1.5} Q 0 ${-c + t * 0.4} ${L / 2 - t} ${t * 1.5} Q 0 ${
+                  -c + t * 1.9
+                } ${-L / 2 + t} ${t * 1.5} Z`}
+                fill="#FFFFFF"
+                opacity={0.5}
+              />
+            </G>
+          );
+        })}
+      </Svg>
 
       {/* blanket rising from the foot of the bed */}
       <View
@@ -229,7 +281,34 @@ export function MakeBedGame({ onDone, onHome }) {
           },
         ]}
       >
-        {blanket > 0.15 && <View style={[styles.blanketFold, { backgroundColor: cover.deep }]} />}
+        {blanket > 0.15 && (
+          <>
+            <View style={[styles.blanketHem, { backgroundColor: "#FFFDF8" }]} />
+            <View style={[styles.blanketStitch, { backgroundColor: cover.deep }]} />
+          </>
+        )}
+        {blanketH > s(70) && (
+          <Svg
+            pointerEvents="none"
+            width={bedW + 12}
+            height={blanketH + 8}
+            style={{ position: "absolute", left: 0, top: 0 }}
+          >
+            {[0.28, 0.52, 0.76].map((f, i) => (
+              <Path
+                key={i}
+                d={`M ${(bedW + 12) * f} ${s(34)} Q ${(bedW + 12) * f + (i % 2 ? 7 : -7)} ${
+                  (blanketH + 8) * 0.55
+                } ${(bedW + 12) * f} ${blanketH + 8}`}
+                stroke={cover.deep}
+                strokeWidth={s(5)}
+                strokeLinecap="round"
+                fill="none"
+                opacity={0.22}
+              />
+            ))}
+          </Svg>
+        )}
       </View>
 
       {/* pillow */}
@@ -239,7 +318,26 @@ export function MakeBedGame({ onDone, onHome }) {
         style={[styles.pillowWrap, { left: cx - 80, top: bedTop + 10 }]}
         hitSlop={14}
       >
-        <Animated.View style={[styles.pillow, { transform: [{ scale: pillowScale }] }]} />
+        <Animated.View style={[styles.pillow, { transform: [{ scale: pillowScale }] }]}>
+          <Svg width={s(160)} height={s(56)} pointerEvents="none">
+            <Path
+              d={`M ${s(30)} ${s(20)} Q ${s(80)} ${s(30)} ${s(130)} ${s(20)}`}
+              stroke={CREASE}
+              strokeWidth={s(3)}
+              strokeLinecap="round"
+              fill="none"
+              opacity={0.3}
+            />
+            <Path
+              d={`M ${s(38)} ${s(40)} Q ${s(80)} ${s(33)} ${s(122)} ${s(40)}`}
+              stroke={CREASE}
+              strokeWidth={s(3)}
+              strokeLinecap="round"
+              fill="none"
+              opacity={0.22}
+            />
+          </Svg>
+        </Animated.View>
       </Pressable>
 
       {/* bed frame legs */}
@@ -294,13 +392,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: "hidden",
   },
-  wrinkle: {
-    position: "absolute",
-    width: s(52),
-    height: s(7),
-    borderRadius: 4,
-    backgroundColor: T.inkSoft,
-  },
+
   blanket: {
     position: "absolute",
     borderWidth: 4,
@@ -309,14 +401,23 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 10,
     borderBottomRightRadius: 10,
   },
-  blanketFold: {
+  blanketHem: {
     position: "absolute",
-    top: 10,
-    left: 10,
-    right: 10,
-    height: 8,
-    borderRadius: 4,
-    opacity: 0.45,
+    top: 6,
+    left: 6,
+    right: 6,
+    height: s(22),
+    borderRadius: 10,
+    opacity: 0.9,
+  },
+  blanketStitch: {
+    position: "absolute",
+    top: s(30),
+    left: 14,
+    right: 14,
+    height: 3,
+    borderRadius: 2,
+    opacity: 0.3,
   },
   pillowWrap: { position: "absolute", zIndex: 5 },
   pillow: {
@@ -326,6 +427,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFDF8",
     borderWidth: 4,
     borderColor: "#E4DCCB",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
   },
+
   leg: { position: "absolute", width: 16, height: 30, borderRadius: 5, backgroundColor: "#C4AC88" },
 });

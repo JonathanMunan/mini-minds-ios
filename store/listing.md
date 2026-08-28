@@ -136,7 +136,7 @@ to the end of the Description field:
 
 > MiniMinds Plus unlocks all nine activities.
 > • Monthly: $2.99 per month
-> • Yearly: $19.99 per year
+> • Yearly: $24.99 per year
 >
 > Payment is charged to your Apple Account at confirmation of purchase.
 > The subscription renews automatically unless cancelled at least 24 hours
