@@ -52,6 +52,7 @@ export function PremiumProvider({ children }) {
   const [isPlus, setIsPlus] = useState(false);
   const [ready, setReady] = useState(false);
   const [plans, setPlans] = useState(PLANS);
+  const [plansReady, setPlansReady] = useState(false);
   // Resolver for the purchase in flight; requestPurchase is event-based,
   // so subscribe() parks a promise here until a listener settles it.
   const pending = useRef(null);
@@ -67,6 +68,41 @@ export function PremiumProvider({ children }) {
     await persist(active);
     return active;
   }, [persist]);
+
+  /* Prices come from StoreKit, never from a constant. Exposed so the
+     paywall can retry rather than sitting on a spinner forever. */
+  const loadPlans = useCallback(async () => {
+    try {
+      const products = await fetchProducts({ skus: ALL_SKUS, type: "subs" });
+      if (!Array.isArray(products) || !products.length) {
+        setPlansReady(false);
+        return false;
+      }
+      const bySku = {};
+      for (const pr of products) bySku[pr.id ?? pr.productId] = pr;
+      const priced = PLANS.map((pl) => {
+        const pr = bySku[SKUS[pl.id]];
+        if (!pr) return pl;
+        return {
+          ...pl,
+          price: pr.displayPrice ?? pr.localizedPrice ?? pl.price,
+          amount: typeof pr.price === "number" ? pr.price : parseFloat(pr.price),
+        };
+      });
+      const m = priced.find((pl) => pl.id === "monthly");
+      const y = priced.find((pl) => pl.id === "yearly");
+      if (m?.amount > 0 && y?.amount > 0) {
+        const saved = Math.round((1 - y.amount / (m.amount * 12)) * 100);
+        if (saved > 0) y.per = `per year, save ${saved}%`;
+      }
+      setPlans(priced);
+      setPlansReady(priced.every((pl) => !!pl.price));
+      return true;
+    } catch {
+      setPlansReady(false);
+      return false;
+    }
+  }, []);
 
   useEffect(() => {
     let purchaseSub, errorSub;
@@ -103,27 +139,10 @@ export function PremiumProvider({ children }) {
 
         // Warm the product cache, and take the prices from it: hardcoded
         // prices drift from App Store Connect and misstate what we charge.
-        const products = await fetchProducts({ skus: ALL_SKUS, type: "subs" }).catch(() => []);
-        if (mounted && Array.isArray(products) && products.length) {
-          const bySku = {};
-          for (const pr of products) bySku[pr.id ?? pr.productId] = pr;
-          const priced = PLANS.map((pl) => {
-            const pr = bySku[SKUS[pl.id]];
-            if (!pr) return pl;
-            return {
-              ...pl,
-              price: pr.displayPrice ?? pr.localizedPrice ?? pl.price,
-              amount: typeof pr.price === "number" ? pr.price : parseFloat(pr.price),
-            };
-          });
-          const m = priced.find((pl) => pl.id === "monthly");
-          const y = priced.find((pl) => pl.id === "yearly");
-          if (m?.amount > 0 && y?.amount > 0) {
-            const saved = Math.round((1 - y.amount / (m.amount * 12)) * 100);
-            if (saved > 0) y.per = `per year, save ${saved}%`;
-          }
-          setPlans(priced);
-        }
+        if (mounted) await loadPlans();
+        // Reconcile the cached flag with the store, so a lapsed or
+        // refunded subscription stops unlocking, and one bought on
+        // another device starts.
         if (mounted) await refreshEntitlement().catch(() => {});
       } catch {
         // Store unavailable (simulator without StoreKit, offline first
@@ -139,7 +158,7 @@ export function PremiumProvider({ children }) {
       errorSub?.remove();
       endConnection().catch(() => {});
     };
-  }, [persist, refreshEntitlement]);
+  }, [persist, refreshEntitlement, loadPlans]);
 
   const subscribe = useCallback(
     async (planId) => {
@@ -181,6 +200,8 @@ export function PremiumProvider({ children }) {
         ready,
         isPlus,
         plans,
+        plansReady,
+        loadPlans,
         subscribe,
         restore,
         // Simulator/dev-only escape hatch: Expo Go has no StoreKit, so

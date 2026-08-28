@@ -15,12 +15,20 @@ const PRIVACY = "https://dynamic-cat-925d7f.netlify.app/privacy.html";
    links only leave the app from behind the gate, which is what the Kids
    Category asks for. */
 export function Paywall({ onClose }) {
-  const { subscribe, restore, plans } = usePremium();
+  const { subscribe, restore, plans, plansReady, loadPlans } = usePremium();
   const [plan, setPlan] = useState("yearly");
   const [busy, setBusy] = useState(false);
-  // Never offer to charge for a price we can't state. If StoreKit hasn't
-  // answered yet, the plans carry no price and buying stays disabled.
-  const priced = plans.every((p) => !!p.price);
+  // Never offer to charge for a price we can't state. If the store has
+  // not answered, say so plainly and offer a retry rather than sitting
+  // on a spinner that looks like the purchases are missing.
+  const priced = plansReady && plans.every((p) => !!p.price);
+  const [retrying, setRetrying] = useState(false);
+  const retry = async () => {
+    if (retrying) return;
+    setRetrying(true);
+    await loadPlans();
+    setRetrying(false);
+  };
 
   const start = async () => {
     if (busy || !priced) return;
@@ -84,9 +92,17 @@ export function Paywall({ onClose }) {
             disabled={busy || !priced}
           >
             <Text style={styles.ctaText}>
-              {busy ? "One moment…" : priced ? "Start Plus" : "Loading plans…"}
+              {busy ? "One moment…" : priced ? "Start Plus" : "Plans unavailable"}
             </Text>
           </Pressable>
+
+          {!priced && (
+            <Pressable onPress={retry} style={styles.retry} disabled={retrying}>
+              <Text style={styles.retryText}>
+                {retrying ? "Checking…" : "Could not reach the App Store. Tap to try again."}
+              </Text>
+            </Pressable>
+          )}
 
           <Text style={styles.fine}>
             Auto-renews until cancelled. Cancel anytime in your device's App Store
@@ -147,6 +163,8 @@ const styles = StyleSheet.create({
   planPer: { fontSize: 12.5, color: T.inkSoft, marginTop: 1, fontFamily: F.body },
   planPrice: { fontSize: 18, fontFamily: F.bodyBold, color: T.accent },
   ctaOff: { opacity: 0.5 },
+  retry: { marginTop: 10, alignItems: "center", paddingVertical: 6 },
+  retryText: { fontSize: 13, fontFamily: F.bodyMedium, color: T.accent, textAlign: "center" },
   cta: {
     backgroundColor: T.sage,
     borderRadius: 20,
