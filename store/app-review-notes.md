@@ -21,9 +21,9 @@ data or device capabilities.
 
 **2. Devices and operating systems tested**
 
-- DEVICE_PRIMARY, iOS OS_PRIMARY. Primary test device and the device used
+- iPhone 16 Pro Max, iOS 26.6. Primary test device, and the device used
   for the attached recording.
-- iPhone 15 Pro, iOS OS_TESTER. External tester via TestFlight.
+- iPhone 15 Pro. Second tester, via TestFlight.
 - iPhone 17 Pro Max simulator, iOS 26.5.
 - iPad Pro 13-inch (M5) simulator, iPadOS 26.5.
 

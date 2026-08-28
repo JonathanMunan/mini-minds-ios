@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, StyleSheet, Animated, Image } from "react-native";
 import { T, F, heading, logoType, OUTLINE, RADIUS } from "../theme";
 import { fx, isSoundOn, setSoundOn } from "../feedback";
-import * as Speech from "expo-speech";
 import { usePremium, isFreeGame } from "../premium";
 import { MomoIdle, HOUSE } from "../momo";
 import {
@@ -128,19 +127,6 @@ export function Home({ onPick, completed, onOpenParent, onLockedPick }) {
     fx("tap");
     setRoomOpen(room);
   };
-
-  // Momo invites the child to pick a room, spoken once per visit home
-  useEffect(() => {
-    const t = setTimeout(() => {
-      if (isSoundOn()) {
-        Speech.speak("Pick a room!", { rate: 0.92, pitch: 1.5 });
-      }
-    }, 700);
-    return () => {
-      clearTimeout(t);
-      Speech.stop();
-    };
-  }, []);
 
   // aspect-fit the house against the space below the header,
   // anchored to the bottom so the garden meets the screen edge
