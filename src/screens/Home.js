@@ -20,7 +20,7 @@ import {
 import { s, fs } from "../layout";
 
 /* ------------------------------------------------------------------
-   HOME — Momo's house. The activity list became a storybook cutaway
+   HOME: Momo's house. The activity list became a storybook cutaway
    dollhouse: each room holds the activities that really happen there,
    and tapping a room either starts its activity or opens a little
    chooser. Momo waits in the garden.
@@ -46,7 +46,7 @@ const ROOMS = [
   { id: "garden", games: ["water"], x: 0.0, y: 0.815, w: 1.0, h: 0.185 },
 ];
 
-/* The soft glow that says "this room is tappable" — each room breathes
+/* The soft glow that says "this room is tappable", each room breathes
    once in turn, then the cycle rests and repeats. */
 function RoomGlow({ rect, index }) {
   const a = useRef(new Animated.Value(0)).current;
@@ -129,7 +129,7 @@ export function Home({ onPick, completed, onOpenParent, onLockedPick }) {
     setRoomOpen(room);
   };
 
-  // Momo invites the child to pick a room — spoken once per visit home
+  // Momo invites the child to pick a room, spoken once per visit home
   useEffect(() => {
     const t = setTimeout(() => {
       if (isSoundOn()) {

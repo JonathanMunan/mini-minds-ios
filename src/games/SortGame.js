@@ -8,9 +8,9 @@ import { s } from "../layout";
 import { Ball, Block, ToyCar, Duck, Bird, Beetle, Flower, Balloon } from "../art";
 import { RoomScene } from "../scenes";
 
-/* GAME 6 — SORT IT OUT
+/* GAME 6: SORT IT OUT
    Levels get harder as you go: three colours, then four, then a
-   different idea altogether — sorting the same colour by size.
+   different idea altogether, sorting the same colour by size.
 
    Every object takes its colour from the basket it belongs in, so what
    a child sees always matches what they are being asked to match. */
@@ -85,7 +85,7 @@ function DragItem({ item, home, itemSize, onDrop }) {
       onPanResponderRelease: (_, g) => {
         Animated.spring(lift, { toValue: 0, useNativeDriver: false, friction: 6 }).start();
         if (onDrop(item, g)) return;
-        // wrong basket (or nowhere) — wobble and go home
+        // wrong basket (or nowhere), wobble and go home
         shake.setValue(0);
         Animated.sequence([
           Animated.timing(shake, { toValue: 1, duration: 70, useNativeDriver: false }),
@@ -211,7 +211,7 @@ export function SortGame({ onDone, onHome }) {
 
   /* A level is finished only once every one of its pieces is in a
      basket. Testing `items.length === 0` alone fired on the very first
-     render — before the opening deal had landed — and silently skipped
+     render (before the opening deal had landed) and silently skipped
      a level. */
   const pottedCount = Object.values(potted).reduce((a, b) => a + b.length, 0);
   useEffect(() => {

@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet, Animated } from "react-native";
 import { F, heading } from "../theme";
 import { Momo } from "../momo";
 
-/* Sleep mode — shown when the daily screen-time limit is reached.
+/* Sleep mode, shown when the daily screen-time limit is reached.
    A calm night scene the child can't dismiss; grown-ups tap through
    the gate to add time or change the limit. */
 const STARS = [

@@ -67,7 +67,7 @@ export function ParentSettings({ onClose, onOpenPaywall }) {
         {__DEV__ && devSetPlus && (
           <Pressable onPress={() => devSetPlus(!isPlus)} style={styles.reset}>
             <Text style={styles.resetText}>
-              [dev] MiniMinds Plus: {isPlus ? "ON — tap to turn off" : "OFF — tap to turn on"}
+              [dev] MiniMinds Plus: {isPlus ? "ON, tap to turn off" : "OFF, tap to turn on"}
             </Text>
           </Pressable>
         )}

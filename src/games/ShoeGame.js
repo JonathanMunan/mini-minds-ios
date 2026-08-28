@@ -9,7 +9,7 @@ import { fx } from "../feedback";
 import { s } from "../layout";
 import { RoomScene } from "../scenes";
 
-/* GAME 9 — TIE THE SHOE (v2)
+/* GAME 9: TIE THE SHOE (v2)
    Real motions all the way through:
    1. Drag the lace tip from eyelet to eyelet to thread the shoe.
    2. Drag each lace end UP to pull out a bunny ear.
@@ -28,7 +28,7 @@ const ROWS = 5; // eyelet rows → 4 zig-zag segments
 const SEGS = ROWS - 1;
 const EAR_MIN = 46; // drag height needed to keep a bunny ear
 
-/* The sneaker seen from above — the kid's own view while tying. Collar
+/* The sneaker seen from above, the kid's own view while tying. Collar
    (ankle opening) at the top where the bow goes, lacing panel down the
    instep, rounded toe at the bottom. viewBox is 228×330; callers map
    shoeTop→y56 and shoeTop+bodyH→y256 so the eyelet grid lands on the
@@ -79,7 +79,7 @@ function SneakerBody({ left, top, w, h, tilt, body, deep }) {
         strokeLinecap="round"
         opacity={0.8}
       />
-      {/* vamp — the lacing panel the eyelets sit on */}
+      {/* vamp, the lacing panel the eyelets sit on */}
       <Path
         d="M76 70 L152 70 C166 70 174 80 176 96 L190 220 C192 240 180 250 164 252 L64 252 C48 250 36 240 38 220 L52 96 C54 80 62 70 76 70 Z"
         fill={LACE}
@@ -96,7 +96,7 @@ function SneakerBody({ left, top, w, h, tilt, body, deep }) {
       <Rect x={86} y={50} width={56} height={30} rx={14} fill={deep} opacity={0.6} />
       {/* heel tab */}
       <Rect x={102} y={8} width={24} height={14} rx={7} fill={deep} />
-      {/* collar — the ankle opening */}
+      {/* collar, the ankle opening */}
       <Ellipse cx={114} cy={44} rx={48} ry={17} fill={T.card} stroke={deep} strokeWidth={4.5} />
       <Ellipse cx={114} cy={46} rx={33} ry={10} fill={deep} opacity={0.4} />
     </Svg>
@@ -272,7 +272,7 @@ export function ShoeGame({ onDone, onHome }) {
   const done = phase === "done";
   const prompts = {
     thread: "Drag the lace to the next hole",
-    ears: earL || earR ? "Now pull up the other ear" : "Pull a lace end up — bunny ears!",
+    ears: earL || earR ? "Now pull up the other ear" : "Pull a lace end up for bunny ears!",
     cinch: "Wiggle the loops to make it snug",
     done: "You tied the shoe! 👟",
   };
@@ -296,7 +296,7 @@ export function ShoeGame({ onDone, onHome }) {
       {...pan.panHandlers}
     >
       <RoomScene w={w} h={h} floorY={shoeTop + bodyH + s(30)} wall={T.pink} decor="hooks" />
-      {/* shoe body — top-down sneaker; viewBox maps shoeTop→y56, shoeTop+bodyH→y256 */}
+      {/* shoe body, top-down sneaker; viewBox maps shoeTop→y56, shoeTop+bodyH→y256 */}
       <SneakerBody
         left={cx - 114 * shoeUX}
         top={shoeTop - 56 * shoeUY}

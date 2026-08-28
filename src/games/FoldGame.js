@@ -9,15 +9,15 @@ import { s } from "../layout";
 import { Basket, Washer, Dresser, ClothesRack, Hanger, FoldArrow } from "../art";
 import { RoomScene } from "../scenes";
 
-/* GAME 2 — WASH DAY
+/* GAME 2: WASH DAY
    The whole job, in the order you'd really do it:
 
-     1 sort  — drag each thing out of the pile into the whites or the
+     1 sort:  drag each thing out of the pile into the whites or the
                colours basket (wrong basket springs back)
-     2 load  — carry both baskets to the machine and run it
-     3 fold  — new room: an arrow shows which way to fold, and you drag
+     2 load:  carry both baskets to the machine and run it
+     3 fold:  new room: an arrow shows which way to fold, and you drag
                that way; two folds turns a garment into a neat bundle
-     4 away  — bundles go in the drawer, the dress goes on a hanger and
+     4 away:  bundles go in the drawer, the dress goes on a hanger and
                onto the rail
 
    Everything is dragged, nothing is tapped. */
@@ -336,7 +336,7 @@ export function FoldGame({ onDone, onHome }) {
     hint = `Sort the washing · ${left} to go`;
   } else if (phase === "load") hint = "Now carry the baskets to the machine";
   else if (phase === "wash") hint = "Washing…";
-  else if (phase === "fold" && current) hint = `${FOLD_WORDS[current.folds[foldStep]] || "Fold it"} — follow the arrow`;
+  else if (phase === "fold" && current) hint = `${FOLD_WORDS[current.folds[foldStep]] || "Fold it"}, follow the arrow`;
   else if (phase === "away" && current)
     hint = current.kind === "hang"
       ? onHanger

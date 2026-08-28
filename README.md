@@ -1,10 +1,10 @@
-# Mini Minds — iOS App (Expo / React Native)
+# Mini Minds, iOS App (Expo / React Native)
 
-This folder contains `App.js` — the complete Mini Minds app, ready to drop into a
+This folder contains `App.js`, the complete Mini Minds app, ready to drop into a
 fresh Expo project. Expo lets you run the app on your actual iPhone in about 10
 minutes, with no Mac and no Apple Developer account needed for testing.
 
-## Part 1 — See it on your iPhone (free, ~10 min)
+## Part 1, See it on your iPhone (free, ~10 min)
 
 1. **Install Node.js** on your computer: download the LTS version from
    https://nodejs.org and run the installer.
@@ -19,7 +19,7 @@ minutes, with no Mac and no Apple Developer account needed for testing.
 3. **Replace the App file.** Delete the `App.js` that was generated and copy
    this folder's `App.js` into the project in its place.
    (If the template created an `app/` folder instead of an `App.js`, choose the
-   "blank" template as shown above — it uses a single App.js.)
+   "blank" template as shown above, it uses a single App.js.)
 
 4. **Start it:**
 
@@ -33,15 +33,15 @@ minutes, with no Mac and no Apple Developer account needed for testing.
    then scan the QR code with the iPhone camera. Mini Minds opens on your
    phone. Edits to App.js reload live.
 
-## Part 2 — Hand it to test families (free)
+## Part 2, Hand it to test families (free)
 
 - Run `npx expo start --tunnel` and anyone with Expo Go can open it from
-  anywhere via the link — good for sending to friends with kids for feedback
+  anywhere via the link, good for sending to friends with kids for feedback
   before spending any money.
 
-## Part 3 — Real App Store release (when you're ready)
+## Part 3, Real App Store release (when you're ready)
 
-1. **Apple Developer Program** — US$99/year: https://developer.apple.com/programs/
+1. **Apple Developer Program**, US$99/year: https://developer.apple.com/programs/
 2. **Expo Application Services (EAS)** builds the iOS binary in the cloud
    (no Mac required):
 
@@ -58,7 +58,7 @@ minutes, with no Mac and no Apple Developer account needed for testing.
    - A privacy policy URL (required for the Kids Category)
    - **Kids Category compliance**: no third-party ads, no external links
      without a parental gate, minimal data collection (COPPA)
-   - For the $/month subscription: Apple **In-App Purchase** via StoreKit —
+   - For the $/month subscription: Apple **In-App Purchase** via StoreKit -
      the `react-native-purchases` (RevenueCat) library is the easiest way and
      handles both the monthly and yearly plans. Apple takes 15% of
      subscription revenue for small developers (<$1M/year).
@@ -70,7 +70,7 @@ minutes, with no Mac and no Apple Developer account needed for testing.
 - Calm design system: muted natural palette, big touch targets, no timers,
   no points, no failure states
 - Completion = a quiet "all clean" moment and a small flower on the home
-  screen — deliberately the entire reward system
+  screen, deliberately the entire reward system
 
 ## Suggested next steps
 

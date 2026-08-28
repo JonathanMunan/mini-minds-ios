@@ -1,4 +1,4 @@
-# MiniMinds — Privacy Policy
+# MiniMinds: Privacy Policy
 
 **Last updated: 24 July 2026**
 

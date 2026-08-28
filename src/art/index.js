@@ -3,7 +3,7 @@ import Svg, { Path, Circle, Rect, Ellipse, G, Line } from "react-native-svg";
 import { T } from "../theme";
 
 /* ------------------------------------------------------------------
-   MINI MINDS — illustration set
+   MINI MINDS: illustration set
 
    One visual language for every object in the app: soft flat shapes,
    a single darker tone for depth, rounded caps, no outlines. Drawn on
@@ -276,7 +276,7 @@ export function Mouse({ size, style }) {
 }
 
 /* ==================================================================
-   FOODS — used by Feed the animals and Sort by colour
+   FOODS: used by Feed the animals and Sort by colour
    Each is drawn on the same 100×100 grid as the objects above.
 ================================================================== */
 
@@ -542,7 +542,7 @@ export function Sprout({ size, style }) {
 }
 
 /* ------------------------------------------------------------------
-   SWEEP-THE-MESS tools — one per world.
+   SWEEP-THE-MESS tools, one per world.
    Kitchen: broom + dustpan. Yard: rake + garden bag. Party: vacuum.
 ------------------------------------------------------------------- */
 
@@ -682,7 +682,7 @@ export function Cake({ size, style }) {
 }
 
 /* ------------------------------------------------------------------
-   FOLD-THE-LAUNDRY props — sort, wash, fold, put away.
+   FOLD-THE-LAUNDRY props, sort, wash, fold, put away.
 ------------------------------------------------------------------- */
 
 /* ---------- washing machine you can open, load and run ---------- */
@@ -711,7 +711,7 @@ export function Washer({ size, style, open = false, spinning = false, load = 0 }
           <Path d="M50 84 A22 22 0 0 1 28 62" stroke="#FFFFFF" strokeWidth="5" fill="none" strokeLinecap="round" opacity={0.9} />
         </>
       )}
-      {/* glass door — swings open to the right */}
+      {/* glass door, swings open to the right */}
       {!open && (
         <>
           <Circle cx="50" cy="62" r={dr} fill="#FFFFFF" opacity={0.35} />
@@ -730,7 +730,7 @@ export function Dresser({ size, style, open = false }) {
     <Art size={size} style={style}>
       <Rect x="10" y="20" width="80" height="70" rx="8" fill={T.wood} stroke={T.ink} strokeWidth="2.5" />
       <Rect x="6" y="14" width="88" height="10" rx="5" fill="#FFFFFF" stroke={T.ink} strokeWidth="2" />
-      {/* top drawer — slides out when something is going in */}
+      {/* top drawer, slides out when something is going in */}
       <Rect
         x={open ? 2 : 16}
         y="30"
@@ -798,7 +798,7 @@ export function FoldArrow({ size, style, dir = "right" }) {
 }
 
 /* ------------------------------------------------------------------
-   BRUSH-THE-TEETH props — floss, tap, cup.
+   BRUSH-THE-TEETH props, floss, tap, cup.
 ------------------------------------------------------------------- */
 
 /* ---------- floss pick (the little Y-shaped one kids can hold) ---------- */
@@ -828,7 +828,7 @@ export function Faucet({ size, style, running = false, turn = 0 }) {
       <Rect x="8" y="18" width="18" height="26" rx="7" fill="#CFD8DE" stroke={T.ink} strokeWidth="2" />
       <Path d="M20 26 H56 Q70 26 70 40 V50" stroke="#DDE4E9" strokeWidth="13" fill="none" strokeLinecap="round" />
       <Path d="M20 26 H56 Q70 26 70 40 V50" stroke={T.ink} strokeWidth="2" fill="none" strokeLinecap="round" opacity={0.35} />
-      {/* handle — turns as it opens */}
+      {/* handle, turns as it opens */}
       <G rotation={turn} origin="20, 16">
         <Rect x="6" y="12" width="28" height="8" rx="4" fill={T.blueDeep} stroke={T.ink} strokeWidth="1.5" />
         <Circle cx="20" cy="16" r="6" fill="#FFFFFF" stroke={T.ink} strokeWidth="2" />

@@ -6,7 +6,7 @@ import { useScreenTime, LIMIT_OPTIONS } from "../screenTime";
 import { fx } from "../feedback";
 
 /* First-run, grown-up facing. Two short steps: what MiniMinds is, then
-   set a daily limit — so the screen-time tools actually get found
+   set a daily limit, so the screen-time tools actually get found
    instead of hiding behind the ⏱ button forever. */
 const label = (m) => (m === 0 ? "No limit" : m === 60 ? "1 hour" : m === 90 ? "1½ hours" : `${m} min`);
 
@@ -31,14 +31,14 @@ export function Onboarding({ onDone }) {
           <Text style={styles.flower}>🌼</Text>
           <Text style={styles.title}>Hello, grown-up</Text>
           <Text style={styles.body}>
-            MiniMinds is a quiet corner for little hands — nine everyday activities
+            MiniMinds is a quiet corner for little hands: nine everyday activities
             like sweeping, folding and gardening.
           </Text>
 
           <View style={styles.points}>
             <Text style={styles.point}>🚫  No ads, no tracking, works offline</Text>
             <Text style={styles.point}>🏆  No points, streaks, or ways to lose</Text>
-            <Text style={styles.point}>♾️  Play is open-ended — it never pulls them back</Text>
+            <Text style={styles.point}>♾️  Play is open-ended and never pulls them back</Text>
           </View>
 
           <Text style={styles.small}>
@@ -62,7 +62,7 @@ export function Onboarding({ onDone }) {
           <Text style={styles.title}>Daily screen time</Text>
           <Text style={styles.body}>
             When the time is up, MiniMinds rings a soft bell and drifts into a calm
-            sleep screen — no alarms, no arguments.
+            sleep screen, with no alarms and no arguments.
           </Text>
 
           <View style={styles.chips}>

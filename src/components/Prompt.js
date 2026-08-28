@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { T, F } from "../theme";
 
-/* The instruction pill — white sticker with the 2px ink outline and a
+/* The instruction pill, white sticker with the 2px ink outline and a
    hard offset shadow, Nunito for easy reading aloud. */
 export function Prompt({ children }) {
   return (

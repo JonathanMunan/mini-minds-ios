@@ -9,7 +9,7 @@ import { s } from "../layout";
 import { Broom, Rake, Vacuum, Dustpan, GardenBag, Bin, Mouse, Bunny, Teddy, Leaf } from "../art";
 import { RoomScene, YardScene } from "../scenes";
 
-/* GAME 1 — TIDY UP
+/* GAME 1: TIDY UP
    Three worlds, each with its own mess, its own tool and its own way
    of clearing up:
 
@@ -111,7 +111,7 @@ export function SweepGame({ onDone, onHome }) {
   const [worldIdx, setWorldIdx] = useState(0);
   const [bits, setBits] = useState([]);
   const [tool, setTool] = useState({ x: -400, y: -400, rot: -14 });
-  const [pan, setPan] = useState(null); // dustpan {x,y} — kitchen only
+  const [pan, setPan] = useState(null); // dustpan {x,y}, kitchen only
   const [held, setHeld] = useState(0); // pieces currently inside pan/bag/vacuum
   const [carrying, setCarrying] = useState(false);
   const [cheer, setCheer] = useState(false);
@@ -237,7 +237,7 @@ export function SweepGame({ onDone, onHome }) {
           ny = Math.max(top + s(6), Math.min(d.h * 0.96, ny));
 
           /* did it land in the thing that collects it? */
-          /* forgiving mouths — a toddler should not have to be precise */
+          /* forgiving mouths, a toddler should not have to be precise */
           if (wld.mode === "pan" && panRef.current) {
             const p = panRef.current;
             if (
@@ -321,7 +321,7 @@ export function SweepGame({ onDone, onHome }) {
   const onFloor = bits.filter((c) => !c.gone).length;
 
   let hint;
-  if (cheer) hint = "All tidy — thank you!";
+  if (cheer) hint = "All tidy. Thank you!";
   else if (world.mode === "pan")
     hint = onFloor === 0 && held > 0
       ? "Now tip the dustpan into the bin"

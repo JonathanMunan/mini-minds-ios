@@ -8,7 +8,7 @@ import { Dimensions, PixelRatio } from "react-native";
    fixed-size props (shoes, coats, towels, faces) so the artwork keeps
    filling a comfortable share of the screen on any device.
 
-   Percentage-based positions don't need this — only hard pixel sizes.
+   Percentage-based positions don't need this, only hard pixel sizes.
 ------------------------------------------------------------------- */
 const { width, height } = Dimensions.get("window");
 const SHORT = Math.min(width, height);

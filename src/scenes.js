@@ -5,7 +5,7 @@ import { T } from "./theme";
 import { s } from "./layout";
 
 /* ------------------------------------------------------------------
-   MINI MINDS — scene system
+   MINI MINDS: scene system
 
    Full illustrated environments behind every game, in the brand
    language: pastel walls, wood floors, 2px ink accents, white window
@@ -169,7 +169,7 @@ function Wardrobe({ w, y }) {
 
 function PartyDecor({ w, h, floorY }) {
   /* the party wall is purple, so the balloons stay off purple and carry a
-     full ink outline — pastel-on-pastel disappears */
+     full ink outline, pastel-on-pastel disappears */
   const balloons = [
     { x: w * 0.1, y: floorY * 0.42, c: T.pink, d: T.pinkDeep, r: s(26) },
     { x: w * 0.24, y: floorY * 0.24, c: T.blue, d: T.blueDeep, r: s(21) },

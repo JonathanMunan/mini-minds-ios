@@ -12,7 +12,7 @@ import {
 } from "expo-iap";
 
 /* ------------------------------------------------------------------
-   MiniMinds Plus (auto-renewable subscription) — free tier plays 4
+   MiniMinds Plus (auto-renewable subscription), free tier plays 4
    activities, Plus unlocks all of them.
 
    Purchases run through StoreKit via expo-iap. Entitlement is checked
@@ -37,7 +37,7 @@ const ALL_SKUS = Object.values(SKUS);
 export const FREE_GAMES = [];
 export const PLANS = [
   { id: "monthly", label: "Monthly", price: "$2.99", per: "per month" },
-  { id: "yearly", label: "Yearly", price: "$19.99", per: "per year — save 44%", best: true },
+  { id: "yearly", label: "Yearly", price: "$19.99", per: "per year · save 44%", best: true },
 ];
 
 export function isFreeGame(id) {
@@ -99,7 +99,7 @@ export function PremiumProvider({ children }) {
         if (mounted) await refreshEntitlement().catch(() => {});
       } catch {
         // Store unavailable (simulator without StoreKit, offline first
-        // launch) — fall back to the cached flag already applied above.
+        // launch), fall back to the cached flag already applied above.
       } finally {
         if (mounted) setReady(true);
       }

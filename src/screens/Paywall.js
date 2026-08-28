@@ -7,7 +7,7 @@ import { fx } from "../feedback";
 const EULA = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
 const PRIVACY = "https://dynamic-cat-925d7f.netlify.app/privacy.html";
 
-/* MiniMinds Plus paywall — always shown BEHIND the parental gate
+/* MiniMinds Plus paywall, always shown BEHIND the parental gate
    (Kids Category rule: purchases must sit behind a grown-ups gate).
 
    Guideline 3.1.2 requires the title, length and price of each plan plus
@@ -45,7 +45,7 @@ export function Paywall({ onClose }) {
           <Text style={styles.flower}>🌼</Text>
           <Text style={styles.title}>MiniMinds Plus</Text>
           <Text style={styles.body}>
-            Unlock all nine calm activities — and every new one we add. Made by an
+            Unlock all nine calm activities, and every new one we add. Made by an
             indie parent, not an ad company.
           </Text>
 
@@ -81,7 +81,7 @@ export function Paywall({ onClose }) {
 
           <Text style={styles.fine}>
             Auto-renews until cancelled. Cancel anytime in your device's App Store
-            settings. Managed by the App Store — MiniMinds never sees payment details.
+            settings. Managed by the App Store, so MiniMinds never sees payment details.
           </Text>
 
           <View style={styles.legalRow}>

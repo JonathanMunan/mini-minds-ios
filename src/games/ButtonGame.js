@@ -6,8 +6,8 @@ import { BackButton } from "../components/BackButton";
 import { fx } from "../feedback";
 import { s } from "../layout";
 
-/* GAME 8 — GET DRESSED
-   First button up the coat, then zip the jacket — a real zipper you
+/* GAME 8: GET DRESSED
+   First button up the coat, then zip the jacket, a real zipper you
    pull all the way up. New colours every time round. */
 const COUNT = 6;
 const OUTFITS = [
@@ -90,7 +90,7 @@ export function ButtonGame({ onDone, onHome }) {
     if (next.every(Boolean)) {
       cyclingRef.current = true;
       fx("sparkle");
-      // coat done — now the zippy jacket goes on top
+      // coat done, now the zippy jacket goes on top
       setTimeout(() => {
         LayoutAnimation.configureNext(LayoutAnimation.create(300, "easeInEaseOut", "scaleXY"));
         setStage("zip");
@@ -138,7 +138,7 @@ export function ButtonGame({ onDone, onHome }) {
           </View>
         </View>
       ) : (
-        /* — zip jacket — */
+        /* zip jacket */
         <View style={styles.coat}>
           <View style={[styles.panel, styles.leftPanel, { marginRight: 4, backgroundColor: zipOutfit.coat }]} />
           <View style={[styles.panel, styles.rightPanel, { marginLeft: 4, backgroundColor: zipOutfit.coat }]} />
@@ -152,7 +152,7 @@ export function ButtonGame({ onDone, onHome }) {
             ))}
           </View>
 
-          {/* the pull — drag it up! */}
+          {/* the pull, drag it up! */}
           <View style={[styles.zipPullWrap, { top: zipY - 26 }]} {...zipResponder.panHandlers}>
             <View style={[styles.zipPull, { borderColor: zipOutfit.deep }]} />
             <View style={[styles.zipTab, { backgroundColor: zipOutfit.deep }]} />
@@ -166,7 +166,7 @@ export function ButtonGame({ onDone, onHome }) {
             ? "All buttoned!"
             : "Tap each button to fasten it"
           : zip >= 0.97
-          ? "All zipped — cosy and warm!"
+          ? "All zipped. Cosy and warm!"
           : "Pull the zip all the way up"}
       </Prompt>
       <BackButton onPress={onHome} />

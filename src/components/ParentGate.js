@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet, Animated, Modal } from "react-native
 import { T, F, heading } from "../theme";
 import { fx } from "../feedback";
 
-/* A parental gate — read the number word and tap the matching numeral.
+/* A parental gate, read the number word and tap the matching numeral.
    Taps only (no press-and-hold), so it behaves identically with a thumb
    or a simulator mouse, and it needs reading to pass: little fingers
    can't get through by mashing. */

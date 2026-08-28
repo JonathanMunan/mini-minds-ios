@@ -9,7 +9,7 @@ import { s } from "../layout";
 import { Teddy } from "../art";
 import { RoomScene } from "../scenes";
 
-/* GAME 10 — MAKE THE BED
+/* GAME 10: MAKE THE BED
    Rub the wrinkles smooth, pull the blanket up, fluff the pillow, and
    tuck Teddy in. A new blanket colour every time. */
 const BLANKETS = [
@@ -246,7 +246,7 @@ export function MakeBedGame({ onDone, onHome }) {
       <View pointerEvents="none" style={[styles.leg, { left: bedLeft - 8, top: bedTop + bedH }]} />
       <View pointerEvents="none" style={[styles.leg, { left: bedLeft + bedW - 8, top: bedTop + bedH }]} />
 
-      {/* Teddy — waits on the floor, then gets tucked in */}
+      {/* Teddy, waits on the floor, then gets tucked in */}
       {(phase === "teddy" || phase === "done" || tucked) && (
         <View
           pointerEvents="none"

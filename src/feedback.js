@@ -3,7 +3,7 @@ import { createAudioPlayer } from "expo-audio";
 
 /* ------------------------------------------------------------------
    Unified feedback: gentle haptics + soft synth chimes.
-   Sound can be muted (toggle on Home); haptics stay on — they're
+   Sound can be muted (toggle on Home); haptics stay on; they're
    silent and part of the tactile "practical life" feel.
 ------------------------------------------------------------------- */
 
@@ -57,7 +57,7 @@ function haptic(kind) {
   } catch (e) {}
 }
 
-/* The bedtime bell — plays even when the child's sound is muted, since
+/* The bedtime bell, plays even when the child's sound is muted, since
    it's a cue for the grown-up that screen time is up. */
 export function ringBell() {
   try {

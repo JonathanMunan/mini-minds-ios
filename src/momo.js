@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { Image, Animated, Easing } from "react-native";
 
 /* ------------------------------------------------------------------
-   Momo the mouse — the storybook art generated for Momo's House,
+   Momo the mouse, the storybook art generated for Momo's House,
    cut from the character sheet into transparent sprites. Sizes are
    given as a height; width follows each sprite's own aspect.
 ------------------------------------------------------------------- */
@@ -32,7 +32,7 @@ export function Momo({ pose = "front", height = 96, style }) {
   );
 }
 
-/* Momo breathing in place — a slow, gentle idle bounce. */
+/* Momo breathing in place, a slow, gentle idle bounce. */
 export function MomoIdle({ pose = "front", height = 96, style }) {
   const a = useRef(new Animated.Value(0)).current;
   useEffect(() => {

@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   MINI MINDS — theme
+   MINI MINDS: theme
 
    Built on a pastel brand system: soft pastels dominate (~90%), hot
    orange is an accent only, ink-black text and 2px ink borders, sand
@@ -14,11 +14,11 @@
 
 export const T = {
   /* --- core --- */
-  bg: "#FAF7F0", // sand — page base
+  bg: "#FAF7F0", // sand, page base
   card: "#FFFFFF", // white cards sit on sand, outlined in ink
   ink: "#141414", // text + 2px borders
   inkSoft: "#6B6B6B", // secondary text
-  accent: "#FC6629", // hot orange — CTAs, prices, markers. SPARING.
+  accent: "#FC6629", // hot orange: CTAs, prices, markers. SPARING.
 
   /* --- the four pastels --- */
   blue: "#D7E8F1",
@@ -27,7 +27,7 @@ export const T = {
   yellow: "#FFF4C7",
 
   /* Deeper pulls of each pastel, for fills that need contrast against
-     their own pastel (water, plaque, shadows). Not brand-spec colours —
+     their own pastel (water, plaque, shadows). Not brand-spec colours -
      derived, and used only inside illustrations. */
   blueDeep: "#9CC6DC",
   pinkDeep: "#DFA98A",
@@ -35,7 +35,7 @@ export const T = {
   yellowDeep: "#E8CE7A",
 
   /* --- neutrals for scenery --- */
-  leaf: "#B5CFA4", // plants stay green — scenery colour, not brand pastel
+  leaf: "#B5CFA4", // plants stay green: scenery colour, not brand pastel
   leafDeep: "#7FA477",
   wood: "#E0CBB4",
   woodDeep: "#C29B76",
@@ -62,7 +62,7 @@ export const T = {
 /* --- type ---------------------------------------------------------
    Fredoka is the display face: round, chunky and friendly, set in
    sentence case (Anton's all-caps read as shouty on a toddler app).
-   Nunito carries body copy — it has the same soft, open terminals. */
+   Nunito carries body copy; it has the same soft, open terminals. */
 export const F = {
   display: "Fredoka-SemiBold",
   displayBold: "Fredoka-Bold",
@@ -84,7 +84,7 @@ export const heading = (size) => ({
   color: T.ink,
 });
 
-/* The logo: bubblier still — heavier weight, a little more air. */
+/* The logo: bubblier still, heavier weight, a little more air. */
 export const logoType = (size) => ({
   fontFamily: F.displayBold,
   fontSize: size,

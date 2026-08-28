@@ -9,16 +9,16 @@ import { s } from "../layout";
 import { Toothbrush, FlossPick, Faucet, Cup } from "../art";
 import { RoomScene } from "../scenes";
 
-/* GAME 4 — LOOK AFTER YOUR TEETH
+/* GAME 4: LOOK AFTER YOUR TEETH
    The whole routine, in order, for each friend at the sink:
 
-     floss  — slide the pick down between the teeth to pop the bits out
-     brush  — scrub every tooth sparkling
-     tap    — turn the tap on
-     fill   — hold the cup under the water
-     sip    — carry the cup up to their mouth
-     swish  — swoosh side to side (watch the cheeks puff)
-     spit   — tip it down into the basin
+     floss:  slide the pick down between the teeth to pop the bits out
+     brush:  scrub every tooth sparkling
+     tap:    turn the tap on
+     fill:   hold the cup under the water
+     sip:    carry the cup up to their mouth
+     swish:  swoosh side to side (watch the cheeks puff)
+     spit:   tip it down into the basin
 
    Then the next friend hops up. */
 

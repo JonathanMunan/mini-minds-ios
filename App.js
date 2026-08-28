@@ -25,9 +25,9 @@ import { ShoeGame } from "./src/games/ShoeGame";
 import { MakeBedGame } from "./src/games/MakeBedGame";
 
 /* ------------------------------------------------------------------
-   MINI MINDS — iOS build (Expo / React Native)
+   MINI MINDS: iOS build (Expo / React Native)
    Calm, open-ended practical-life play for ages 2–5. No score, no
-   forced ending — activities replenish so children play as long as
+   forced ending, activities replenish so children play as long as
    they like, within a grown-up's screen-time limit.
 ------------------------------------------------------------------- */
 
@@ -46,7 +46,7 @@ const GAME_COMPONENTS = {
   bed: MakeBedGame,
 };
 
-/* Momo pops up from the corner to cheer every finished round — one
+/* Momo pops up from the corner to cheer every finished round, one
    celebration wired in one place instead of nine. */
 function MomoCheerPop({ tick }) {
   const a = useRef(new Animated.Value(0)).current;
@@ -155,7 +155,7 @@ function Root() {
   const gateTarget = parentFlow === "paywall-gate" ? "paywall" : "settings";
 
   if (onboarded === null) {
-    // brief storage read — keep the calm background rather than a flash
+    // brief storage read, keep the calm background rather than a flash
     return <View style={{ flex: 1, backgroundColor: T.bg }} />;
   }
 

@@ -9,9 +9,9 @@ import { s, isTablet } from "../layout";
 import { Butterfly, WateringCan, Sprout } from "../art";
 import { GardenScene } from "../scenes";
 
-/* GAME 5 — WATER THE GARDEN
+/* GAME 5: WATER THE GARDEN
    Four sprouts in a garden bed. Carry the watering can over each one
-   and hold to water it — each grows into a different flower. When the
+   and hold to water it, each grows into a different flower. When the
    whole row blooms, a butterfly comes to visit. */
 const PALETTES = [
   [T.blush, T.butterDeep, T.lav, T.skyDeep],
@@ -49,7 +49,7 @@ export function WaterGame({ onDone, onHome }) {
     }
   }, [watering, canTilt, drop]);
 
-  // watering tick — grows whichever sprout the can is over
+  // watering tick, grows whichever sprout the can is over
   useEffect(() => {
     if (!watering || cyclingRef.current) return;
     const id = setInterval(() => {

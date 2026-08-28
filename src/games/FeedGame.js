@@ -12,9 +12,9 @@ import { RoomScene } from "../scenes";
 const ANIMAL_ART = { dog: Dog, bunny: Bunny, monkey: Monkey, cat: Cat };
 const FOOD_ART = { bone: Bone, meat: Meat, drumstick: Drumstick, carrot: Carrot, lettuce: Lettuce, apple: Apple, banana: Banana, grapes: Grapes, fish: Fish, milk: Milk };
 
-/* GAME 7 — FEED THE ANIMALS
+/* GAME 7: FEED THE ANIMALS
    Hungry friends visit one by one, and each *asks* for a food in a
-   thought bubble. Find it on the tray and bring it up — the wrong
+   thought bubble. Find it on the tray and bring it up, the wrong
    snack just gets a gentle head-shake, never a fail. */
 const GUESTS = [
   { animal: "dog", name: "the puppy", likes: ["bone", "meat", "drumstick"] },
@@ -97,7 +97,7 @@ export function FeedGame({ onDone, onHome }) {
 
     const nextFed = fedRef.current + 1;
     if (nextFed >= REQUESTS_PER_GUEST) {
-      // this guest is full and happy — the next one pads in
+      // this guest is full and happy, the next one pads in
       cyclingRef.current = true;
       setFed(nextFed);
       fx("complete");
@@ -203,7 +203,7 @@ export function FeedGame({ onDone, onHome }) {
 
       <Prompt>
         {full
-          ? `${guest.name[0].toUpperCase() + guest.name.slice(1)} is full — thank you!`
+          ? `${guest.name[0].toUpperCase() + guest.name.slice(1)} is full. Thank you!`
           : `What does ${guest.name} want?`}
       </Prompt>
       <BackButton onPress={onHome} />
