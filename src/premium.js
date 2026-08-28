@@ -35,9 +35,12 @@ const ALL_SKUS = Object.values(SKUS);
    subscription, so the home screen shows all nine behind the lock and
    any tap opens the grown-ups gate and then the paywall. */
 export const FREE_GAMES = [];
+/* Fallback copy only, used when the store can't be reached. Real prices
+   are fetched from StoreKit so the paywall always matches what App Store
+   Connect will actually charge, in the viewer's own currency. */
 export const PLANS = [
-  { id: "monthly", label: "Monthly", price: "$2.99", per: "per month" },
-  { id: "yearly", label: "Yearly", price: "$19.99", per: "per year · save 44%", best: true },
+  { id: "monthly", label: "Monthly", price: "", per: "per month" },
+  { id: "yearly", label: "Yearly", price: "", per: "per year", best: true },
 ];
 
 export function isFreeGame(id) {
@@ -48,6 +51,7 @@ export function isFreeGame(id) {
 export function PremiumProvider({ children }) {
   const [isPlus, setIsPlus] = useState(false);
   const [ready, setReady] = useState(false);
+  const [plans, setPlans] = useState(PLANS);
   // Resolver for the purchase in flight; requestPurchase is event-based,
   // so subscribe() parks a promise here until a listener settles it.
   const pending = useRef(null);
@@ -80,11 +84,14 @@ export function PremiumProvider({ children }) {
           try {
             await finishTransaction({ purchase, isConsumable: false });
           } catch {}
-          if (ALL_SKUS.includes(purchase.productId ?? purchase.id)) {
-            await persist(true);
-            pending.current?.(true);
-            pending.current = null;
-          }
+          // Don't gate on matching the SKU: the shape of the purchase
+          // object varies, and a missed match used to leave the paywall
+          // spinning on "One moment" forever after a successful buy.
+          const ours = ALL_SKUS.includes(purchase?.productId ?? purchase?.id);
+          const active = ours ? true : await refreshEntitlement().catch(() => false);
+          if (ours) await persist(true);
+          pending.current?.(active);
+          pending.current = null;
         });
 
         errorSub = purchaseErrorListener(() => {
@@ -94,8 +101,29 @@ export function PremiumProvider({ children }) {
           pending.current = null;
         });
 
-        // Warm the product cache and reconcile entitlement with the store.
-        await fetchProducts({ skus: ALL_SKUS, type: "subs" }).catch(() => {});
+        // Warm the product cache, and take the prices from it: hardcoded
+        // prices drift from App Store Connect and misstate what we charge.
+        const products = await fetchProducts({ skus: ALL_SKUS, type: "subs" }).catch(() => []);
+        if (mounted && Array.isArray(products) && products.length) {
+          const bySku = {};
+          for (const pr of products) bySku[pr.id ?? pr.productId] = pr;
+          const priced = PLANS.map((pl) => {
+            const pr = bySku[SKUS[pl.id]];
+            if (!pr) return pl;
+            return {
+              ...pl,
+              price: pr.displayPrice ?? pr.localizedPrice ?? pl.price,
+              amount: typeof pr.price === "number" ? pr.price : parseFloat(pr.price),
+            };
+          });
+          const m = priced.find((pl) => pl.id === "monthly");
+          const y = priced.find((pl) => pl.id === "yearly");
+          if (m?.amount > 0 && y?.amount > 0) {
+            const saved = Math.round((1 - y.amount / (m.amount * 12)) * 100);
+            if (saved > 0) y.per = `per year, save ${saved}%`;
+          }
+          setPlans(priced);
+        }
         if (mounted) await refreshEntitlement().catch(() => {});
       } catch {
         // Store unavailable (simulator without StoreKit, offline first
@@ -113,17 +141,31 @@ export function PremiumProvider({ children }) {
     };
   }, [persist, refreshEntitlement]);
 
-  const subscribe = useCallback(async (planId) => {
-    const sku = SKUS[planId];
-    if (!sku) return false;
-    return new Promise((resolve) => {
-      pending.current = resolve;
-      requestPurchase({ request: { apple: { sku } }, type: "subs" }).catch(() => {
-        pending.current = null;
-        resolve(false);
+  const subscribe = useCallback(
+    async (planId) => {
+      const sku = SKUS[planId];
+      if (!sku) return false;
+      return new Promise((resolve) => {
+        let done = false;
+        const settle = (v) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          pending.current = null;
+          resolve(v);
+        };
+        // Backstop: if neither listener ever fires (a re-purchase of an
+        // active subscription can do this), fall back to the store's own
+        // answer rather than leaving the button stuck.
+        const timer = setTimeout(async () => {
+          settle(await refreshEntitlement().catch(() => false));
+        }, 20000);
+        pending.current = settle;
+        requestPurchase({ request: { apple: { sku } }, type: "subs" }).catch(() => settle(false));
       });
-    });
-  }, []);
+    },
+    [refreshEntitlement]
+  );
 
   const restore = useCallback(async () => {
     try {
@@ -138,6 +180,7 @@ export function PremiumProvider({ children }) {
       value={{
         ready,
         isPlus,
+        plans,
         subscribe,
         restore,
         // Simulator/dev-only escape hatch: Expo Go has no StoreKit, so

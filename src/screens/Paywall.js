@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, Pressable, StyleSheet, Modal, Linking } from "react-native";
 import { T, F, heading } from "../theme";
-import { usePremium, PLANS } from "../premium";
+import { usePremium } from "../premium";
 import { fx } from "../feedback";
 
 const EULA = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
@@ -15,12 +15,15 @@ const PRIVACY = "https://dynamic-cat-925d7f.netlify.app/privacy.html";
    links only leave the app from behind the gate, which is what the Kids
    Category asks for. */
 export function Paywall({ onClose }) {
-  const { subscribe, restore } = usePremium();
+  const { subscribe, restore, plans } = usePremium();
   const [plan, setPlan] = useState("yearly");
   const [busy, setBusy] = useState(false);
+  // Never offer to charge for a price we can't state. If StoreKit hasn't
+  // answered yet, the plans carry no price and buying stays disabled.
+  const priced = plans.every((p) => !!p.price);
 
   const start = async () => {
-    if (busy) return;
+    if (busy || !priced) return;
     setBusy(true);
     const ok = await subscribe(plan);
     setBusy(false);
@@ -55,7 +58,7 @@ export function Paywall({ onClose }) {
             <Text style={styles.row}>✓ Screen-time tools stay free for everyone</Text>
           </View>
 
-          {PLANS.map((p) => {
+          {plans.map((p) => {
             const on = plan === p.id;
             return (
               <Pressable
@@ -70,13 +73,19 @@ export function Paywall({ onClose }) {
                   </Text>
                   <Text style={styles.planPer}>{p.per}</Text>
                 </View>
-                <Text style={styles.planPrice}>{p.price}</Text>
+                <Text style={styles.planPrice}>{p.price || "…"}</Text>
               </Pressable>
             );
           })}
 
-          <Pressable onPress={start} style={styles.cta} disabled={busy}>
-            <Text style={styles.ctaText}>{busy ? "One moment…" : "Start Plus"}</Text>
+          <Pressable
+            onPress={start}
+            style={[styles.cta, !priced && styles.ctaOff]}
+            disabled={busy || !priced}
+          >
+            <Text style={styles.ctaText}>
+              {busy ? "One moment…" : priced ? "Start Plus" : "Loading plans…"}
+            </Text>
           </Pressable>
 
           <Text style={styles.fine}>
@@ -137,6 +146,7 @@ const styles = StyleSheet.create({
   planLabel: { fontSize: 16, fontFamily: F.bodyBold, color: T.ink },
   planPer: { fontSize: 12.5, color: T.inkSoft, marginTop: 1, fontFamily: F.body },
   planPrice: { fontSize: 18, fontFamily: F.bodyBold, color: T.accent },
+  ctaOff: { opacity: 0.5 },
   cta: {
     backgroundColor: T.sage,
     borderRadius: 20,
