@@ -84,3 +84,8 @@ been submitted for review together with build 12:
 
 Each now carries an App Review screenshot and review notes. The Paid
 Apps Agreement is active on the account.
+
+The prices shown in the app are read from StoreKit at runtime rather
+than hardcoded, so each customer sees their own storefront's price. The
+United States prices, which the English (U.S.) description states, are
+$2.99 per month and $19.99 per year.
