@@ -66,6 +66,7 @@ export function WaterGame({ onDone, onHome }) {
         }
       });
       if (bestD > w * 0.11) return; // not over a plot
+      fx("water");
       setPlots((ps) => {
         if (ps[best] >= 1) return ps;
         const next = ps.slice();

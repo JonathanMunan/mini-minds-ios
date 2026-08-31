@@ -82,6 +82,7 @@ export function MakeBedGame({ onDone, onHome }) {
       const p = phaseRef.current;
       const g = geomRef.current;
       if (p === "smooth") {
+        fx("swish");
         setWrinkles((ks) =>
           ks.map((k) => {
             if (k.left <= 0) return k;

@@ -27,6 +27,11 @@ const SOURCES = {
   sparkle: require("../assets/sounds/sparkle.wav"),
   complete: require("../assets/sounds/complete.wav"),
   bell: require("../assets/sounds/bell.wav"),
+  squeak: require("../assets/sounds/squeak.wav"),
+  swish: require("../assets/sounds/swish.wav"),
+  water: require("../assets/sounds/water.wav"),
+  washer: require("../assets/sounds/washer.wav"),
+  zip: require("../assets/sounds/zip.wav"),
 };
 
 const players = {};
@@ -89,6 +94,27 @@ export function fx(kind) {
       break;
     case "tap":
       haptic("light");
+      break;
+    /* Momo's voice: a tiny squeak whenever he pops up to cheer. */
+    case "squeak":
+      haptic("light");
+      play("squeak", 400);
+      break;
+    /* Continuous-motion sounds: no haptic (they fire while a finger is
+       already rubbing/dragging) and long throttles so they whisper along
+       with the gesture instead of machine-gunning. */
+    case "swish":
+      play("swish", 260);
+      break;
+    case "water":
+      play("water", 380);
+      break;
+    case "washer":
+      haptic("medium");
+      play("washer", 0);
+      break;
+    case "zip":
+      play("zip", 300);
       break;
     default:
       haptic("light");

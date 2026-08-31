@@ -13,6 +13,7 @@ import { ParentGate } from "./src/components/ParentGate";
 import { LockScreen } from "./src/components/LockScreen";
 import { ScreenTimeProvider, useScreenTime } from "./src/screenTime";
 import { Momo } from "./src/momo";
+import { fx } from "./src/feedback";
 import { PremiumProvider } from "./src/premium";
 import { SweepGame } from "./src/games/SweepGame";
 import { FoldGame } from "./src/games/FoldGame";
@@ -52,6 +53,7 @@ function MomoCheerPop({ tick }) {
   const a = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!tick) return;
+    fx("squeak");
     a.setValue(0);
     Animated.sequence([
       Animated.spring(a, { toValue: 1, friction: 6, tension: 60, useNativeDriver: true }),

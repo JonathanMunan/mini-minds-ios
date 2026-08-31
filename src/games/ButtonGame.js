@@ -58,6 +58,7 @@ export function ButtonGame({ onDone, onHome }) {
           fx("tap");
         }
         setZip(next);
+        if (next > zipRef.current) fx("zip");
         if (next >= 0.97 && !cyclingRef.current) {
           cyclingRef.current = true;
           fx("complete");

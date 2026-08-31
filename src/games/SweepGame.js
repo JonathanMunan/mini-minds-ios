@@ -205,6 +205,7 @@ export function SweepGame({ onDone, onHome }) {
 
       setTool((t) => ({ x, y, rot: dx < -1 ? 10 : dx > 1 ? -24 : t.rot }));
 
+      fx("swish");
       setBits((cs) => {
         let caught = 0;
         const next = cs.map((c) => {

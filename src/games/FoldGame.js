@@ -22,11 +22,17 @@ import { RoomScene } from "../scenes";
 
    Everything is dragged, nothing is tapped. */
 
+/* The sort only works if a glance settles it: whites are truly white
+   (neutral grey trims, nothing creamy) and colours are unmistakably
+   coloured. The theme pastels are too washy for this job — T.blue reads
+   as white in a laundry pile — so colour garments use stronger fills. */
 const BATCH = [
-  { id: "towel", label: "towel", white: true, color: "#FFFFFF", trim: T.blueDeep, kind: "fold", folds: ["right", "up"], w: 132, h: 108 },
-  { id: "tee", label: "t-shirt", white: false, color: T.blue, trim: T.blueDeep, kind: "fold", folds: ["right", "up"], w: 124, h: 120 },
-  { id: "socks", label: "socks", white: true, color: "#FFF6E8", trim: T.pinkDeep, kind: "fold", folds: ["right"], w: 116, h: 74 },
-  { id: "dress", label: "dress", white: false, color: T.purple, trim: T.purpleDeep, kind: "hang", folds: [], w: 108, h: 132 },
+  { id: "towel", label: "towel", white: true, color: "#FFFFFF", trim: "#CFCFC9", kind: "fold", folds: ["right", "up"], w: 132, h: 108 },
+  { id: "socks", label: "socks", white: true, color: "#FDFDFB", trim: "#D6D6CF", kind: "fold", folds: ["right"], w: 116, h: 74 },
+  { id: "washcloth", label: "washcloth", white: true, color: "#FBFBF7", trim: "#D6D6CF", kind: "fold", folds: ["right"], w: 96, h: 84 },
+  { id: "tee", label: "t-shirt", white: false, color: "#6FAEDC", trim: "#43759F", kind: "fold", folds: ["right", "up"], w: 124, h: 120 },
+  { id: "trousers", label: "trousers", white: false, color: "#8FBF7F", trim: "#5F8F54", kind: "fold", folds: ["up"], w: 100, h: 126 },
+  { id: "dress", label: "dress", white: false, color: "#C490D1", trim: "#92589F", kind: "hang", folds: [], w: 108, h: 132 },
 ];
 
 const FOLD_WORDS = { right: "Fold it across", up: "Now fold it up", left: "Fold it over", down: "Fold it down" };
@@ -222,6 +228,7 @@ export function FoldGame({ onDone, onHome }) {
             busyRef.current = true;
             setTimeout(() => {
               setPhase("wash");
+              fx("washer");
               fx("sparkle");
               setTimeout(() => {
                 busyRef.current = false;
@@ -389,6 +396,12 @@ export function FoldGame({ onDone, onHome }) {
       {it.id === "dress" && (
         <View style={{ alignSelf: "center", width: s(44), height: s(14), borderBottomLeftRadius: s(18), borderBottomRightRadius: s(18), backgroundColor: it.trim, opacity: 0.6, position: "absolute", top: 0 }} />
       )}
+      {it.id === "washcloth" && (
+        <View style={{ alignSelf: "center", width: "62%", height: "58%", borderRadius: s(8), borderWidth: 2, borderColor: it.trim, opacity: 0.55 }} />
+      )}
+      {it.id === "trousers" && (
+        <View style={{ alignSelf: "center", width: s(4), height: "52%", borderRadius: s(2), backgroundColor: it.trim, opacity: 0.55, position: "absolute", bottom: s(6) }} />
+      )}
     </View>
   );
 
@@ -431,7 +444,7 @@ export function FoldGame({ onDone, onHome }) {
             return (
               <View key={b} pointerEvents="none" style={[styles.at, { left, top, alignItems: "center" }]}>
                 <Basket size={pos.size} />
-                <View style={[styles.tag, { backgroundColor: b === "whites" ? "#FFFFFF" : T.purple }]}>
+                <View style={[styles.tag, { backgroundColor: b === "whites" ? "#FFFFFF" : "#C490D1" }]}>
                   <Text style={styles.tagText}>{b === "whites" ? "whites" : "colours"}</Text>
                 </View>
                 {baskets[b] > 0 && (

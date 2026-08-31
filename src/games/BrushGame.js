@@ -155,6 +155,7 @@ export function BrushGame({ onDone, onHome }) {
       /* ---- brush: scrub the plaque off ---- */
       if (st === "brush") {
         setTool((b) => ({ x, y, rot: x < b.x - 2 ? -16 : x > b.x + 2 ? -44 : b.rot }));
+        fx("swish");
         flash();
         setTeeth((ts) =>
           ts.map((t, i) => {
@@ -191,6 +192,7 @@ export function BrushGame({ onDone, onHome }) {
         if (st === "fill") {
           const underTap = Math.abs(x - g.spout.x) < s(48) && y > g.spout.y && y < g.spout.y + s(150);
           if (underTap) {
+            fx("water");
             setCupFill((f) => {
               const nf = Math.min(1, f + 0.045);
               if (f < 1 && nf >= 1) fx("sparkle");
