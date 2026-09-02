@@ -51,10 +51,11 @@ export function WaterGame({ onDone, onHome }) {
 
   // watering tick, grows whichever sprout the can is over
   useEffect(() => {
-    if (!watering || cyclingRef.current) return;
+    if (!watering || visiting) return;
     const id = setInterval(() => {
       const { w } = dimsRef.current;
-      const x = canXRef.current;
+      // judge growth where the drop visibly lands (the spout), not the finger
+      const x = canXRef.current == null ? null : canXRef.current - s(36);
       if (x == null) return;
       let best = -1;
       let bestD = 1e9;
@@ -78,7 +79,7 @@ export function WaterGame({ onDone, onHome }) {
       });
     }, 40);
     return () => clearInterval(id);
-  }, [watering]);
+  }, [watering, visiting]);
 
   // full bloom → butterfly visit → fresh row
   useEffect(() => {
@@ -241,7 +242,7 @@ export function WaterGame({ onDone, onHome }) {
           pointerEvents="none"
           style={{
             position: "absolute",
-            left: cx - 36,
+            left: cx - s(36),
             top: canY + 52,
             width: 10,
             height: 14,

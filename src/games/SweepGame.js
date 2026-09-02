@@ -327,7 +327,7 @@ export function SweepGame({ onDone, onHome }) {
     hint = onFloor === 0 && held > 0
       ? "Now tip the dustpan into the bin"
       : held > 0
-      ? `Sweep them in · ${onFloor} left  ·  drag the pan to the bin`
+      ? `Sweep them in · ${onFloor} left · drag the pan to the bin`
       : `Sweep the crumbs into the dustpan · ${onFloor} left`;
   else if (world.mode === "bag") hint = `Rake the leaves into the bag · ${onFloor} left`;
   else hint = `Hold the vacuum over the confetti · ${onFloor} left`;

@@ -24,8 +24,8 @@ import { RoomScene } from "../scenes";
 
 /* The sort only works if a glance settles it: whites are truly white
    (neutral grey trims, nothing creamy) and colours are unmistakably
-   coloured. The theme pastels are too washy for this job — T.blue reads
-   as white in a laundry pile — so colour garments use stronger fills. */
+   coloured. The theme pastels are too washy for this job (T.blue reads
+   as white in a laundry pile), so colour garments use stronger fills. */
 const BATCH = [
   { id: "towel", label: "towel", white: true, color: "#FFFFFF", trim: "#CFCFC9", kind: "fold", folds: ["right", "up"], w: 132, h: 108 },
   { id: "socks", label: "socks", white: true, color: "#FDFDFB", trim: "#D6D6CF", kind: "fold", folds: ["right"], w: 116, h: 74 },
@@ -232,9 +232,13 @@ export function FoldGame({ onDone, onHome }) {
               fx("sparkle");
               setTimeout(() => {
                 busyRef.current = false;
-                setPhase("fold");
                 setFoldIdx(0);
                 setFoldStep(0);
+                // The first garment out of the wash may be the dress, which
+                // has no folds and goes straight to the hanger. Sending it
+                // to "fold" left the round with no arrow and no way out.
+                const firstItem = itemsRef.current[0];
+                setPhase(firstItem && firstItem.folds.length === 0 ? "away" : "fold");
               }, 2600);
             }, 500);
           }
@@ -260,7 +264,7 @@ export function FoldGame({ onDone, onHome }) {
             fx("pop");
             setOnHanger(true);
           } else {
-            const overRack = near(grabbed.x, grabbed.y, R.rackPos.x + R.rackPos.size / 2, R.rackPos.y + R.rackPos.size * 0.3, s(104));
+            const overRack = near(grabbed.x, grabbed.y, R.rackPos.x + R.rackPos.size / 2, R.rackPos.y + R.rackPos.size * 0.3, s(80));
             if (!overRack) return;
             fx("complete");
             setRack((v) => [...v, it.color]);

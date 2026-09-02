@@ -64,6 +64,9 @@ export function MakeBedGame({ onDone, onHome }) {
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const lastTouchRef = useRef(null);
+  const blanketRef = useRef(0);
+  blanketRef.current = blanket;
+  const blanketGrabRef = useRef(null); // { y0, h0 } while the hem is held
 
   // bed geometry
   const { w, h } = dims;
@@ -89,12 +92,25 @@ export function MakeBedGame({ onDone, onHome }) {
             const kx = g.bedLeft + k.fx * g.bedW;
             const ky = g.bedTop + k.fy * g.bedH;
             const d = Math.hypot(kx - x, ky - y);
-            return d < 68 ? { ...k, left: Math.max(0, k.left - 0.08) } : k;
+            if (d >= 68) return k;
+            // a crease under a third is invisible on the sheet, so call it smooth
+            const nl = k.left - 0.08;
+            return { ...k, left: nl < 0.3 ? 0 : nl };
           })
         );
       } else if (p === "blanket") {
         const bedBottom = g.bedTop + g.bedH;
-        const next = Math.max(0, Math.min(1, (bedBottom - y) / (g.bedH * 0.62)));
+        const span = g.bedH * 0.62;
+        // The blanket must be picked up at its hem and pulled. Reading the
+        // absolute finger height let a poke at the window finish the job.
+        if (!blanketGrabRef.current) {
+          const hemY = bedBottom - blanketRef.current * span;
+          if (Math.abs(y - hemY) > s(70)) return;
+          blanketGrabRef.current = { y0: y, h0: blanketRef.current };
+          fx("pop");
+        }
+        const gr = blanketGrabRef.current;
+        const next = Math.max(0, Math.min(1, gr.h0 + (gr.y0 - y) / span));
         setBlanket((prev) => {
           if (next >= 0.96 && !blanketDoneRef.current) {
             blanketDoneRef.current = true;
@@ -108,6 +124,7 @@ export function MakeBedGame({ onDone, onHome }) {
       }
     },
     () => {
+      blanketGrabRef.current = null;
       const p = phaseRef.current;
       const t = lastTouchRef.current;
       const g = geomRef.current;
@@ -316,6 +333,7 @@ export function MakeBedGame({ onDone, onHome }) {
       <Pressable
         onPress={fluff}
         disabled={phase !== "pillow"}
+        pointerEvents={phase === "pillow" ? "auto" : "none"}
         style={[styles.pillowWrap, { left: cx - 80, top: bedTop + 10 }]}
         hitSlop={14}
       >

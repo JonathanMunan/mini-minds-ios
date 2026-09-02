@@ -19,6 +19,7 @@ const WORDS = {
   12: "twelve",
 };
 const POOL = Object.keys(WORDS).map(Number);
+const NEED = 2; // correct answers in a row to pass
 
 function makeChallenge() {
   const target = POOL[Math.floor(Math.random() * POOL.length)];
@@ -32,22 +33,39 @@ function makeChallenge() {
 
 export function ParentGate({ onPass, onCancel }) {
   const [challenge, setChallenge] = useState(makeChallenge);
+  const [streak, setStreak] = useState(0);
   const shake = useRef(new Animated.Value(0)).current;
+  // Taps are ignored while a miss is being shaken off and for a beat
+  // after, so a mashing toddler cannot brute-force a one-in-four guess.
+  const lockedRef = useRef(false);
 
   const wrong = useCallback(() => {
     fx("tap");
+    lockedRef.current = true;
+    setStreak(0);
     Animated.sequence([
       Animated.timing(shake, { toValue: 1, duration: 70, useNativeDriver: true }),
       Animated.timing(shake, { toValue: -1, duration: 70, useNativeDriver: true }),
       Animated.timing(shake, { toValue: 1, duration: 70, useNativeDriver: true }),
       Animated.timing(shake, { toValue: 0, duration: 70, useNativeDriver: true }),
-    ]).start(() => setChallenge(makeChallenge()));
+    ]).start(() => {
+      setChallenge(makeChallenge());
+      setTimeout(() => {
+        lockedRef.current = false;
+      }, 1100);
+    });
   }, [shake]);
 
   const pick = (n) => {
+    if (lockedRef.current) return;
     if (n === challenge.target) {
       fx("pop");
-      onPass();
+      if (streak + 1 >= NEED) {
+        onPass();
+      } else {
+        setStreak(streak + 1);
+        setChallenge(makeChallenge());
+      }
     } else {
       wrong();
     }
@@ -67,7 +85,7 @@ export function ParentGate({ onPass, onCancel }) {
           ]}
         >
           <Text style={styles.title}>For grown-ups</Text>
-          <Text style={styles.sub}>Tap the number</Text>
+          <Text style={styles.sub}>{streak > 0 ? "One more" : "Tap the number"}</Text>
           <Text style={styles.word}>{WORDS[challenge.target]}</Text>
 
           <View style={styles.grid}>

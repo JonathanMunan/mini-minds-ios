@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { View, StyleSheet, Pressable, Animated, LayoutAnimation, PanResponder, useWindowDimensions } from "react-native";
 import { T } from "../theme";
 import { Prompt } from "../components/Prompt";
@@ -41,6 +41,10 @@ export function ButtonGame({ onDone, onHome }) {
   zipRef.current = zip;
   const zipStartRef = useRef(0);
   const lastTickRef = useRef(0);
+  // Round timers die with the screen; a stray one used to schedule a
+  // LayoutAnimation onto whatever the Home screen did next.
+  const cycleTO = useRef(null);
+  useEffect(() => () => cycleTO.current && clearTimeout(cycleTO.current), []);
 
   const zipResponder = useRef(
     PanResponder.create({
@@ -64,12 +68,13 @@ export function ButtonGame({ onDone, onHome }) {
           fx("complete");
           onDone("button");
           // all dressed! next outfit
-          setTimeout(() => {
+          cycleTO.current = setTimeout(() => {
             LayoutAnimation.configureNext(LayoutAnimation.create(300, "easeInEaseOut", "scaleXY"));
             setOutfitIdx((i) => i + 1);
             setStage("buttons");
             setDone(Array(COUNT).fill(false));
             setZip(0);
+            lastTickRef.current = 0;
             cyclingRef.current = false;
           }, 1300);
         }
@@ -92,7 +97,7 @@ export function ButtonGame({ onDone, onHome }) {
       cyclingRef.current = true;
       fx("sparkle");
       // coat done, now the zippy jacket goes on top
-      setTimeout(() => {
+      cycleTO.current = setTimeout(() => {
         LayoutAnimation.configureNext(LayoutAnimation.create(300, "easeInEaseOut", "scaleXY"));
         setStage("zip");
         cyclingRef.current = false;
@@ -112,7 +117,9 @@ export function ButtonGame({ onDone, onHome }) {
           <View style={[styles.panel, styles.leftPanel, { marginRight: gap, backgroundColor: outfit.coat }]}>
             <View style={styles.holeColumn} pointerEvents="none">
               {done.map((_, i) => (
-                <View key={i} style={[styles.hole, { backgroundColor: outfit.deep }]} />
+                <View key={i} style={styles.holeSlot}>
+                  <View style={[styles.hole, { backgroundColor: outfit.deep }]} />
+                </View>
               ))}
             </View>
           </View>
@@ -199,8 +206,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     zIndex: 5,
   },
-  hit: { padding: 6 },
-  button: { width: s(38), height: s(38), borderRadius: s(19), alignItems: "center", justifyContent: "center" },
+  hit: {},
+  button: { width: s(34), height: s(34), borderRadius: s(17), alignItems: "center", justifyContent: "center" },
+  holeSlot: { height: s(34), justifyContent: "center" },
   thread: { width: 12, height: 4, borderRadius: 2, backgroundColor: T.ink, opacity: 0.5 },
   holeColumn: { position: "absolute", right: 6, top: 78, bottom: 46, justifyContent: "space-between", zIndex: 4 },
   hole: { width: 24, height: 8, borderRadius: 4, opacity: 0.55 },

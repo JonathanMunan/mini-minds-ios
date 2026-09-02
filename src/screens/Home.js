@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, StyleSheet, Animated, Image } from "react-native";
 import { T, F, heading, logoType, OUTLINE, RADIUS } from "../theme";
-import { fx, isSoundOn, setSoundOn } from "../feedback";
+import { fx, isSoundOn, setSoundOn, onSoundChange } from "../feedback";
 import { usePremium, isFreeGame } from "../premium";
 import { MomoIdle, HOUSE } from "../momo";
 import {
@@ -106,6 +106,7 @@ function ChooserCard({ id, locked, completed, onPress }) {
 export function Home({ onPick, completed, onOpenParent, onLockedPick }) {
   const { isPlus } = usePremium();
   const [sound, setSound] = useState(isSoundOn());
+  useEffect(() => onSoundChange(setSound), []);
   const [dims, setDims] = useState({ w: 0, h: 0 });
   const [roomOpen, setRoomOpen] = useState(null); // room object while chooser is up
 

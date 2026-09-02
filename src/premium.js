@@ -7,6 +7,7 @@ import {
   requestPurchase,
   finishTransaction,
   getActiveSubscriptions,
+  restorePurchases,
   purchaseUpdatedListener,
   purchaseErrorListener,
 } from "expo-iap";
@@ -21,6 +22,7 @@ import {
    promise we make on the store listing).
 ------------------------------------------------------------------- */
 const KEY = "miniminds.plus.v1";
+const MISS_KEY = "miniminds.plus.miss"; // consecutive empty answers from the store
 const Ctx = createContext(null);
 
 export const PLUS_ENABLED = true;
@@ -62,11 +64,29 @@ export function PremiumProvider({ children }) {
     await AsyncStorage.setItem(KEY, on ? "1" : "0").catch(() => {});
   }, []);
 
+  const isPlusRef = useRef(false);
+  isPlusRef.current = isPlus;
+
+  /* Reconcile with the store. An active answer is trusted at once. An
+     empty answer is only trusted the second time in a row: StoreKit can
+     briefly report nothing after a reinstall or while offline, and one
+     such blip used to lock a paying family out of everything. */
   const refreshEntitlement = useCallback(async () => {
     const subs = await getActiveSubscriptions(ALL_SKUS);
     const active = Array.isArray(subs) && subs.length > 0;
-    await persist(active);
-    return active;
+    if (active) {
+      await AsyncStorage.setItem(MISS_KEY, "0").catch(() => {});
+      await persist(true);
+      return true;
+    }
+    const prev = parseInt((await AsyncStorage.getItem(MISS_KEY).catch(() => "0")) || "0", 10);
+    const misses = prev + 1;
+    await AsyncStorage.setItem(MISS_KEY, String(misses)).catch(() => {});
+    if (misses >= 2 || !isPlusRef.current) {
+      await persist(false);
+      return false;
+    }
+    return true; // keep the cached entitlement one more time
   }, [persist]);
 
   /* Prices come from StoreKit, never from a constant. Exposed so the
@@ -115,6 +135,7 @@ export function PremiumProvider({ children }) {
 
       try {
         await initConnection();
+        if (!mounted) return;
 
         purchaseSub = purchaseUpdatedListener(async (purchase) => {
           try {
@@ -123,17 +144,18 @@ export function PremiumProvider({ children }) {
           // Don't gate on matching the SKU: the shape of the purchase
           // object varies, and a missed match used to leave the paywall
           // spinning on "One moment" forever after a successful buy.
-          const ours = ALL_SKUS.includes(purchase?.productId ?? purchase?.id);
+          const ours =
+            ALL_SKUS.includes(purchase?.productId ?? purchase?.id) && purchase?.purchaseState !== "pending";
           const active = ours ? true : await refreshEntitlement().catch(() => false);
           if (ours) await persist(true);
-          pending.current?.(active);
+          pending.current?.({ ok: active });
           pending.current = null;
         });
 
-        errorSub = purchaseErrorListener(() => {
-          // Covers user-cancelled and real failures alike; the paywall
-          // simply stays open either way.
-          pending.current?.(false);
+        errorSub = purchaseErrorListener((err) => {
+          // The code lets the paywall say what happened: cancelled, waiting
+          // for a family organiser, offline, or a real failure.
+          pending.current?.({ ok: false, code: String(err?.code || err?.message || "") });
           pending.current = null;
         });
 
@@ -160,10 +182,12 @@ export function PremiumProvider({ children }) {
     };
   }, [persist, refreshEntitlement, loadPlans]);
 
+  /* Resolves { ok, code? }. The purchase promise itself is the primary
+     success signal; the listeners settle it too, whichever lands first. */
   const subscribe = useCallback(
     async (planId) => {
       const sku = SKUS[planId];
-      if (!sku) return false;
+      if (!sku) return { ok: false, code: "no-sku" };
       return new Promise((resolve) => {
         let done = false;
         const settle = (v) => {
@@ -173,26 +197,43 @@ export function PremiumProvider({ children }) {
           pending.current = null;
           resolve(v);
         };
-        // Backstop: if neither listener ever fires (a re-purchase of an
-        // active subscription can do this), fall back to the store's own
-        // answer rather than leaving the button stuck.
+        // Backstop only for the case where nothing ever answers. Sign-in,
+        // 2FA and Ask to Buy sheets can take well over a minute, so this
+        // must not fire while Apple's sheet is still up.
         const timer = setTimeout(async () => {
-          settle(await refreshEntitlement().catch(() => false));
-        }, 20000);
+          settle({ ok: await refreshEntitlement().catch(() => false) });
+        }, 90000);
         pending.current = settle;
-        requestPurchase({ request: { apple: { sku } }, type: "subs" }).catch(() => settle(false));
+        requestPurchase({ request: { apple: { sku } }, type: "subs" })
+          .then(async (res) => {
+            const id = res?.productId ?? res?.id;
+            if (ALL_SKUS.includes(id) && res?.purchaseState !== "pending") {
+              await persist(true);
+              settle({ ok: true });
+            }
+          })
+          .catch((err) => settle({ ok: false, code: String(err?.code || err?.message || "") }));
       });
     },
-    [refreshEntitlement]
+    [refreshEntitlement, persist]
   );
 
+  /* Explicit restore: ask the App Store to sync first, then take its
+     answer at face value. Resolves "active" or "none". */
   const restore = useCallback(async () => {
     try {
-      return await refreshEntitlement();
+      await restorePurchases();
+    } catch {}
+    try {
+      const subs = await getActiveSubscriptions(ALL_SKUS);
+      const active = Array.isArray(subs) && subs.length > 0;
+      await AsyncStorage.setItem(MISS_KEY, "0").catch(() => {});
+      await persist(active);
+      return active ? "active" : "none";
     } catch {
-      return isPlus;
+      return isPlusRef.current ? "active" : "none";
     }
-  }, [refreshEntitlement, isPlus]);
+  }, [persist]);
 
   return (
     <Ctx.Provider

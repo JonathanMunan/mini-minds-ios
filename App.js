@@ -51,8 +51,12 @@ const GAME_COMPONENTS = {
    celebration wired in one place instead of nine. */
 function MomoCheerPop({ tick }) {
   const a = useRef(new Animated.Value(0)).current;
+  // Remember the tick we mounted with: entering a game after an earlier
+  // completion must not replay the cheer for nothing.
+  const seen = useRef(tick);
   useEffect(() => {
-    if (!tick) return;
+    if (!tick || tick === seen.current) return;
+    seen.current = tick;
     fx("squeak");
     a.setValue(0);
     Animated.sequence([

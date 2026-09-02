@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { T, F } from "../theme";
+import { fs } from "../layout";
 
 /* The instruction pill, white sticker with the 2px ink outline and a
    hard offset shadow, Nunito for easy reading aloud. */
@@ -33,7 +34,7 @@ const styles = StyleSheet.create({
   },
   promptText: {
     fontFamily: F.bodySemi,
-    fontSize: 16,
+    fontSize: fs(16),
     color: T.ink,
     textAlign: "center",
   },

@@ -1,5 +1,6 @@
 import * as Haptics from "expo-haptics";
-import { createAudioPlayer } from "expo-audio";
+import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 /* ------------------------------------------------------------------
    Unified feedback: gentle haptics + soft synth chimes.
@@ -9,10 +10,24 @@ import { createAudioPlayer } from "expo-audio";
 
 let soundOn = true;
 const listeners = new Set();
+const SOUND_KEY = "miniminds.sound.v1";
 export function setSoundOn(v) {
   soundOn = v;
   listeners.forEach((fn) => fn(v));
+  AsyncStorage.setItem(SOUND_KEY, v ? "1" : "0").catch(() => {});
 }
+// The mute choice survives relaunch, and chimes play through the
+// ringer switch: the in-app toggle is the control, and the bedtime
+// bell is a cue for the grown-up that has to be heard.
+AsyncStorage.getItem(SOUND_KEY)
+  .then((v) => {
+    if (v === "0") {
+      soundOn = false;
+      listeners.forEach((fn) => fn(false));
+    }
+  })
+  .catch(() => {});
+setAudioModeAsync({ playsInSilentMode: true, interruptionMode: "mixWithOthers" }).catch(() => {});
 export function isSoundOn() {
   return soundOn;
 }

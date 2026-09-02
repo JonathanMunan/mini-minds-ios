@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import { deepLinkToSubscriptions } from "expo-iap";
 import { View, Text, Pressable, StyleSheet, Modal, Linking } from "react-native";
 import { T, F, heading } from "../theme";
 import { usePremium } from "../premium";
@@ -15,9 +16,19 @@ const PRIVACY = "https://dynamic-cat-925d7f.netlify.app/privacy.html";
    links only leave the app from behind the gate, which is what the Kids
    Category asks for. */
 export function Paywall({ onClose }) {
-  const { subscribe, restore, plans, plansReady, loadPlans } = usePremium();
+  const { subscribe, restore, plans, plansReady, loadPlans, isPlus } = usePremium();
   const [plan, setPlan] = useState("yearly");
   const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  // Opened by a subscriber (View plan): show the plan, not a sales pitch.
+  const openedAsPlus = useRef(isPlus).current;
+  // Whatever route grants Plus while this is open, the sheet closes.
+  useEffect(() => {
+    if (isPlus && !openedAsPlus) {
+      fx("complete");
+      onClose();
+    }
+  }, [isPlus, openedAsPlus, onClose]);
   // Never offer to charge for a price we can't state. If the store has
   // not answered, say so plainly and offer a retry rather than sitting
   // on a spinner that looks like the purchases are missing.
@@ -33,20 +44,29 @@ export function Paywall({ onClose }) {
   const start = async () => {
     if (busy || !priced) return;
     setBusy(true);
-    const ok = await subscribe(plan);
+    setNote("");
+    const r = await subscribe(plan);
     setBusy(false);
-    if (ok) {
+    if (r.ok) {
       fx("complete");
       onClose();
+      return;
     }
+    const code = (r.code || "").toLowerCase();
+    if (/cancel/.test(code)) setNote("");
+    else if (/defer|pending|approval/.test(code)) setNote("Waiting for approval from your family organizer.");
+    else if (/network|offline|connection/.test(code)) setNote("Could not reach the App Store. Please try again.");
+    else setNote("The purchase did not go through. Please try again.");
   };
 
   const doRestore = async () => {
     if (busy) return;
     setBusy(true);
-    const ok = await restore();
+    setNote("");
+    const r = await restore();
     setBusy(false);
-    if (ok) onClose();
+    if (r === "active") onClose();
+    else setNote("No purchases to restore for this Apple Account.");
   };
 
   return (
@@ -66,7 +86,17 @@ export function Paywall({ onClose }) {
             <Text style={styles.row}>✓ Screen-time tools stay free for everyone</Text>
           </View>
 
-          {plans.map((p) => {
+          {openedAsPlus && (
+            <View style={styles.activeBox}>
+              <Text style={styles.activeTitle}>Plus is active</Text>
+              <Text style={styles.activeBody}>Thank you. Every activity is unlocked on this device.</Text>
+              <Pressable onPress={() => deepLinkToSubscriptions().catch(() => {})} style={styles.manageBtn}>
+                <Text style={styles.manageText}>Manage subscription</Text>
+              </Pressable>
+            </View>
+          )}
+
+          {!openedAsPlus && plans.map((p) => {
             const on = plan === p.id;
             return (
               <Pressable
@@ -86,17 +116,21 @@ export function Paywall({ onClose }) {
             );
           })}
 
-          <Pressable
-            onPress={start}
-            style={[styles.cta, !priced && styles.ctaOff]}
-            disabled={busy || !priced}
-          >
-            <Text style={styles.ctaText}>
-              {busy ? "One moment…" : priced ? "Start Plus" : "Plans unavailable"}
-            </Text>
-          </Pressable>
+          {!openedAsPlus && (
+            <Pressable
+              onPress={start}
+              style={[styles.cta, !priced && styles.ctaOff]}
+              disabled={busy || !priced}
+            >
+              <Text style={styles.ctaText}>
+                {busy ? "One moment…" : priced ? "Start Plus" : "Plans unavailable"}
+              </Text>
+            </Pressable>
+          )}
 
-          {!priced && (
+          {!!note && <Text style={styles.note}>{note}</Text>}
+
+          {!openedAsPlus && !priced && (
             <Pressable onPress={retry} style={styles.retry} disabled={retrying}>
               <Text style={styles.retryText}>
                 {retrying ? "Checking…" : "Could not reach the App Store. Tap to try again."}
@@ -163,6 +197,12 @@ const styles = StyleSheet.create({
   planPer: { fontSize: 12.5, color: T.inkSoft, marginTop: 1, fontFamily: F.body },
   planPrice: { fontSize: 18, fontFamily: F.bodyBold, color: T.accent },
   ctaOff: { opacity: 0.5 },
+  note: { marginTop: 10, fontSize: 13, fontFamily: F.bodyMedium, color: T.accent, textAlign: "center" },
+  activeBox: { backgroundColor: T.card, borderRadius: 18, padding: 16, alignItems: "center", marginBottom: 6 },
+  activeTitle: { fontSize: 18, fontFamily: F.bodyBold, color: T.ink },
+  activeBody: { fontSize: 13.5, fontFamily: F.body, color: T.inkSoft, textAlign: "center", marginTop: 4, lineHeight: 19 },
+  manageBtn: { marginTop: 12, backgroundColor: T.sage, borderRadius: 14, paddingVertical: 11, paddingHorizontal: 18 },
+  manageText: { fontSize: 15, fontFamily: F.bodyBold, color: T.ink },
   retry: { marginTop: 10, alignItems: "center", paddingVertical: 6 },
   retryText: { fontSize: 13, fontFamily: F.bodyMedium, color: T.accent, textAlign: "center" },
   cta: {

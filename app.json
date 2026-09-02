@@ -12,7 +12,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "UIBackgroundModes": []
-      }
+      },
+      "requireFullScreen": true
     },
     "android": {
       "package": "com.jonathanmunan.miniminds",

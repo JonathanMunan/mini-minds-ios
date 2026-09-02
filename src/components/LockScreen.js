@@ -18,12 +18,14 @@ export function LockScreen({ onGrownup }) {
 
   useEffect(() => {
     Animated.timing(fade, { toValue: 1, duration: 1400, useNativeDriver: true }).start();
-    Animated.loop(
+    const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(breathe, { toValue: 1, duration: 2800, useNativeDriver: true }),
         Animated.timing(breathe, { toValue: 0, duration: 2800, useNativeDriver: true }),
       ])
-    ).start();
+    );
+    loop.start();
+    return () => loop.stop();
   }, [fade, breathe]);
 
   const scale = breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });

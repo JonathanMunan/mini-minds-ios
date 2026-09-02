@@ -11,7 +11,12 @@ import { ringBell } from "./feedback";
 const KEY = "miniminds.screentime.v1";
 const Ctx = createContext(null);
 
-const today = () => new Date().toISOString().slice(0, 10);
+// Local calendar day. toISOString() is UTC, which reset the limit at
+// 5 pm in Calgary and handed the child a second helping every evening.
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+};
 
 export function ScreenTimeProvider({ children }) {
   const [limitMin, setLimitMin] = useState(0); // 0 = off

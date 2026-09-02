@@ -158,9 +158,11 @@ export function SortGame({ onDone, onHome }) {
   const basketH = basketW * 0.94;
   const basketGap = (dims.w - nBins * basketW) / (nBins + 1);
   const basketTop = dims.h * 0.1;
+  // The frame is the basket BODY. The rendered column stacks a peek strip
+  // of half a basket above it, so the container top sits at y - h/2.
   const frameOf = (i) => ({
     x: basketGap + i * (basketW + basketGap),
-    y: basketTop,
+    y: basketTop + basketH * 0.5,
     w: basketW,
     h: basketH,
   });
@@ -195,8 +197,12 @@ export function SortGame({ onDone, onHome }) {
     const cx = home.x + itemSize / 2 + g.dx;
     const cy = home.y + itemSize / 2 + g.dy;
     const pad = s(18);
-    const hit = framesRef.current.findIndex(
-      (f) => cx > f.x - pad && cx < f.x + f.w + pad && cy > f.y - pad && cy < f.y + f.h + pad
+    const frames = framesRef.current;
+    // sideways forgiveness stops at half the gap so neighbours never overlap
+    const gap = frames.length > 1 ? frames[1].x - (frames[0].x + frames[0].w) : pad * 2;
+    const padX = Math.min(pad, gap / 2);
+    const hit = frames.findIndex(
+      (f) => cx > f.x - padX && cx < f.x + f.w + padX && cy > f.y - pad && cy < f.y + f.h + pad
     );
     if (hit < 0) return false; // dropped on the floor: just go home, no telling-off
     if (level.bins[hit] !== item.bin) {
@@ -257,7 +263,7 @@ export function SortGame({ onDone, onHome }) {
         const c = isSize ? COLORS.blue : COLORS[binKey];
         const inside = potted[binKey] || [];
         return (
-          <View key={binKey} pointerEvents="none" style={[styles.at, { left: f.x, top: f.y, width: f.w }]}>
+          <View key={binKey} pointerEvents="none" style={[styles.at, { left: f.x, top: f.y - f.h * 0.5, width: f.w }]}>
             {/* what is already in it, peeking over the rim */}
             <View style={[styles.peek, { height: f.h * 0.5 }]}>
               {inside.slice(-4).map((it, k) => (

@@ -102,6 +102,14 @@ export function BrushGame({ onDone, onHome }) {
     cleanRef.current = 0;
   };
 
+  // Each stage advances exactly once. Without this the completion
+  // chime and haptic re-fired on every finger move during the 500 ms
+  // hand-off, because the teeth/gaps arrays are new objects each event.
+  const advancingRef = useRef(false);
+  useEffect(() => {
+    advancingRef.current = false;
+  }, [stage]);
+
   const initedRef = useRef(false);
   useEffect(() => {
     if (dims.w > 1 && !initedRef.current) {
@@ -171,7 +179,9 @@ export function BrushGame({ onDone, onHome }) {
       /* ---- tap: give the handle a turn ---- */
       if (st === "tap") {
         if (first) {
-          grabRef.current = Math.hypot(x - g.handle.x, y - g.handle.y) < s(64) ? { x, y } : null;
+          // anywhere near the whole faucet counts, not just the tiny handle
+          grabRef.current = Math.hypot(x - g.handle.x, y - g.handle.y) < s(120) ? { x, y } : null;
+          if (grabRef.current) fx("pop");
         }
         if (grabRef.current) {
           const moved = Math.hypot(x - grabRef.current.x, y - grabRef.current.y);
@@ -285,6 +295,8 @@ export function BrushGame({ onDone, onHome }) {
       fx("sparkle");
     }
     if (teeth.length > 0 && teeth.every((t) => t.plaque <= 0)) {
+      if (advancingRef.current) return;
+      advancingRef.current = true;
       fx("complete");
       setTimeout(() => setStage("tap"), 500);
     }
@@ -294,6 +306,8 @@ export function BrushGame({ onDone, onHome }) {
   useEffect(() => {
     if (stage !== "floss" || gaps.length === 0) return;
     if (gaps.every((g) => g.done)) {
+      if (advancingRef.current) return;
+      advancingRef.current = true;
       fx("complete");
       setTimeout(() => setStage("brush"), 500);
     }
