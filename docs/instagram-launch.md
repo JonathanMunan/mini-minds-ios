@@ -1,8 +1,8 @@
 # MiniMinds Instagram launch
 
 A four-week plan for taking MiniMinds to Instagram, written for one person
-with an evening a week. Every date is relative to **Day 0, the day Apple
-approves v1.1**, because that is the only date that matters.
+with an evening a week. Every date is relative to **Day 0, the first day the App Store listing is
+visible**, because that is the only date that matters.
 
 The graphics referenced below are rendered in `docs/instagram/` (six feed
 posts, four stories, two ads). The editable versions live in the design
@@ -11,8 +11,14 @@ ready-to-post output.
 
 ## Where things stand
 
-- v1.1 (build 12) is Waiting for Review, with both subscriptions attached.
-- Nothing public goes out before the App Store link works.
+- v1.1 (build 12) was approved on 31 August 2026, with the subscription
+  group and both subscriptions. It goes live after the "Release this
+  version" click in App Store Connect, then takes up to 24 hours to appear.
+- Nothing public goes out before the App Store link works. Day 0 is the
+  first day it does.
+- v1.2 (build 13) carries two real bug fixes, the Wash Day soft-lock and the
+  screen-time day boundary. Record any Reels from build 13, not from the
+  store build.
 - Kit: 6 feed posts, 4 launch-day stories, 2 ad creatives.
 
 ## What we are saying
@@ -47,7 +53,7 @@ caption.
   $19.99, Canada CA$3.99 and CA$24.99). Say "free to download, one
   subscription unlocks everything" and let the App Store show the price.
 
-## Set up now, while Apple reviews
+## Set up now, before the listing is live
 
 - **Handle:** `[@handle]`. Check that the same name is free on TikTok, even
   if you never use it.
@@ -80,7 +86,7 @@ in `store/screenshots/` and lasts nine weeks.
 | Day | What goes out | Format | From the kit | Why then |
 |---|---|---|---|---|
 | Before 0 | Profile, bio, highlights, follows. One story only: Momo asleep, "something small is nearly ready". | Story | momo-sleep art | The link does not work yet, so there is nothing to send people to. |
-| 0 | Post 1, Now on the App Store. Stories 1 to 4 in order, 20 minutes apart. Pin the post. | Feed + 4 stories | Post 1, Stories 1 to 4 | Approval day. Save Stories 1 to 3 to the Activities highlight the same evening. |
+| 0 | Post 1, Now on the App Store. Stories 1 to 4 in order, 20 minutes apart. Pin the post. | Feed + 4 stories | Post 1, Stories 1 to 4 | The listing is live. Save Stories 1 to 3 to the Activities highlight the same evening. |
 | 2 | Post 2, What we left out. | Feed | Post 2 | The manifesto lands better once the announcement has had a day. |
 | 4 | Post 3, Nine things to do. Story poll: "which one would yours pick first?" with two activity names. | Feed + story | Post 3 | First engagement ask, and the answers tell you which spotlights to make first. |
 | 7 | Post 4, The bell. Ads A and B start, $5 a day each. | Feed + ads | Post 4, Ad A, Ad B | A week of organic posts means the profile is full when ad traffic arrives. |
