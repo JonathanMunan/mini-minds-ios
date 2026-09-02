@@ -5,9 +5,9 @@ the detail lives in `docs/session-logs/`.
 
 ## Where things stand (30 Aug 2026)
 
-- **App Store**: v1.1 submitted, "Waiting for Review". Submission
-  `ea9b72b2-67b2-48e0-a179-33aa7ca3bc78` holds four items: app 1.1 build 12,
-  subscription group "MiniMinds Plus", and both subscriptions. The earlier
+- **App Store**: **v1.1 (build 12) APPROVED on 31 Aug 2026**, together with the
+  subscription group and both subscriptions (submission
+  `ea9b72b2-67b2-48e0-a179-33aa7ca3bc78`). Up to 24 h to appear after release. The earlier
   submission `c1ac82c0` shows "Removed"; its message thread (Apple's two
   rounds of questions and our replies) is still readable under App Review.
 - **Branch**: all work is on `plus-subscriptions` (PR #1 open against main).
