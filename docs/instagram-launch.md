@@ -278,3 +278,84 @@ strength; keep it that way.
 - A fresh sweep, sort and water screenshot for the activity spotlights; the
   handoff notes those rounds were lengthened after the current shots were
   taken.
+
+## Calm, cute captions (softer alternates)
+
+A gentler set for the same six posts, if the ones above read too much like
+the listing. Same rules: no em dashes, no emoji, no claims about what the
+app does to a child. Use the hashtags from the matching post above.
+
+**1 · Now on the App Store**
+
+> Hello, little hands.
+>
+> MiniMinds is on the App Store today. Nine quiet things to do: sweep, fold,
+> brush, sort, water, feed, dress, tie, tuck in.
+>
+> No ads, no points, no losing. Just a small house, a small mouse, and plenty
+> of time.
+>
+> Free to download. Link in bio.
+
+**2 · What we left out**
+
+> Some things we left out on purpose.
+>
+> No ads. No stars, streaks or points. No losing, ever.
+>
+> What is left is a child, a broom, and a floor that is happy to be swept
+> again.
+
+**3 · Nine things to do**
+
+> Nine small jobs, done at toddler speed.
+>
+> Sweep the mess. Fold the laundry. Brush their teeth. Sort by color. Water
+> the garden. Feed the animals. Get dressed. Tie the shoe. Make the bed.
+>
+> The same things they reach for at home, minus the puddle.
+>
+> Which one would yours pick first?
+
+**4 · The bell**
+
+> When time is up, a soft bell rings.
+>
+> The house dims, the stars come out, and Momo goes to sleep. No alarms, no
+> countdown, no bargaining.
+>
+> You set the limit, from 15 minutes to an hour and a half, behind the
+> grown-up gate. The bell does the rest.
+
+**5 · Meet Momo**
+
+> This is Momo.
+>
+> He is small, grey, and very pleased about clean floors. He never says a
+> word. He squeaks, bounces, and sparkles a little when the crumbs are gone.
+>
+> He lives in the MiniMinds house. He is quietly making plans.
+
+**6 · Stays on the screen**
+
+> Here is everything MiniMinds knows about your child.
+>
+> Nothing.
+>
+> No accounts, no analytics, no ads, no outside links. It works on the plane,
+> in the car, and in the waiting room. The privacy label says Data Not
+> Collected, and that is the whole story.
+
+## Story highlights
+
+Four highlights, in this order on the profile. Instagram shows the name
+under the circle and truncates long ones, so these are all short. Covers are
+in `docs/instagram/highlight-*.png`, 1080 x 1080, with everything inside a
+white disc so the circle crop keeps it whole.
+
+| Highlight | Cover | What goes in it |
+|---|---|---|
+| Activities | `highlight-activities.png` (blue, house) | One story per activity, starting with Story 2 on Day 0; add one each week as spotlights go out. |
+| Grown-ups | `highlight-grown-ups.png` (purple, bell) | Story 3 (the bell), the privacy story when it exists, how the grown-up gate works. |
+| Momo | `highlight-momo.png` (yellow, Momo) | Momo moments: the thank-you squeak, sleeping, and later the Momo's House teasers. |
+| Kind words | `highlight-kind-words.png` (pink, heart) | Parent quotes and review screenshots, once they arrive. Create the highlight on the day of the first one, not before. |
