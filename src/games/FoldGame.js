@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect } from "react";
 import { View, Text, StyleSheet, LayoutAnimation, Animated } from "react-native";
 import { T, F } from "../theme";
+import { M } from "../minimal";
 import { useStagePan } from "../hooks/useStagePan";
 import { Prompt } from "../components/Prompt";
 import { BackButton } from "../components/BackButton";
 import { fx } from "../feedback";
 import { s } from "../layout";
 import { Basket, Washer, Dresser, ClothesRack, Hanger, FoldArrow } from "../art";
-import { RoomScene } from "../scenes";
 
 /* GAME 2: WASH DAY
    The whole job, in the order you'd really do it:
@@ -415,18 +415,6 @@ export function FoldGame({ onDone, onHome }) {
       onLayout={(e) => setDims({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
       {...(phase === "fold" ? foldPan.panHandlers : pan.panHandlers)}
     >
-      {inLaundry ? (
-        <RoomScene
-          w={dims.w}
-          h={dims.h}
-          floorY={laundryFloor}
-          wall={T.pink}
-          window={{ x: dims.w * 0.08, y: dims.h * 0.08, w: dims.w * 0.3, h: dims.h * 0.16, curtain: T.blue }}
-        />
-      ) : (
-        <RoomScene w={dims.w} h={dims.h} floorY={foldFloor} wall={T.blue} rug={{ cx: dims.w * 0.5, cy: dims.h * 0.86, rx: dims.w * 0.42, ry: s(52), color: T.yellow }} />
-      )}
-
       {/* ================= LAUNDRY ROOM ================= */}
       {inLaundry && (
         <>
@@ -504,12 +492,12 @@ export function FoldGame({ onDone, onHome }) {
             <View
               key={i}
               pointerEvents="none"
-              style={[styles.at, { left: dresser.x + dresser.size * 0.5 - s(24) + i * s(5), top: dresser.y + dresser.size * 0.13 - s(12) - i * s(10), width: s(48), height: s(11), borderRadius: s(5), backgroundColor: c, borderWidth: 2, borderColor: T.ink }]}
+              style={[styles.at, { left: dresser.x + dresser.size * 0.5 - s(24) + i * s(5), top: dresser.y + dresser.size * 0.13 - s(12) - i * s(10), width: s(48), height: s(11), borderRadius: s(5), backgroundColor: c }]}
             />
           ))}
 
           {/* folding table */}
-          <View pointerEvents="none" style={[styles.at, { left: table.x, top: table.y, width: table.w, height: table.h, borderRadius: s(9), backgroundColor: "#FFFFFF", borderWidth: 2, borderColor: T.ink }]} />
+          <View pointerEvents="none" style={[styles.at, { left: table.x, top: table.y, width: table.w, height: table.h, borderRadius: s(12), backgroundColor: M.faint }]} />
           <View pointerEvents="none" style={[styles.at, { left: table.x + s(16), top: table.y + table.h, width: s(12), height: s(50), borderRadius: s(6), backgroundColor: T.woodDeep }]} />
           <View pointerEvents="none" style={[styles.at, { left: table.x + table.w - s(28), top: table.y + table.h, width: s(12), height: s(50), borderRadius: s(6), backgroundColor: T.woodDeep }]} />
 
@@ -577,10 +565,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: s(10),
     paddingVertical: s(3),
     borderRadius: 999,
-    borderWidth: 2,
-    borderColor: T.ink,
   },
-  tagText: { fontSize: s(12), fontFamily: F.bodyBold, color: T.ink },
+  tagText: { fontSize: s(12), fontFamily: F.bodyBold, color: M.hint },
   count: {
     position: "absolute",
     alignSelf: "center",
@@ -590,8 +576,6 @@ const styles = StyleSheet.create({
     paddingVertical: s(1),
     borderRadius: 999,
     alignItems: "center",
-    borderWidth: 2,
-    borderColor: T.ink,
   },
   countText: { color: "#FFFFFF", fontFamily: F.bodyBold, fontSize: s(13) },
   cheer: { position: "absolute", left: 0, right: 0, top: "42%", alignItems: "center" },

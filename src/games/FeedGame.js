@@ -7,7 +7,6 @@ import { fx } from "../feedback";
 import { s } from "../layout";
 import { Dog, Bunny, Monkey, Cat, Bone, Meat, Drumstick, Carrot, Lettuce, Apple, Banana, Grapes, Fish, Milk, Heart } from "../art";
 
-import { RoomScene } from "../scenes";
 
 const ANIMAL_ART = { dog: Dog, bunny: Bunny, monkey: Monkey, cat: Cat };
 const FOOD_ART = { bone: Bone, meat: Meat, drumstick: Drumstick, carrot: Carrot, lettuce: Lettuce, apple: Apple, banana: Banana, grapes: Grapes, fish: Fish, milk: Milk };
@@ -149,14 +148,6 @@ export function FeedGame({ onDone, onHome }) {
       style={{ flex: 1, backgroundColor: T.bg }}
       onLayout={(e) => setDims({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
-      <RoomScene
-        w={w}
-        h={h}
-        floorY={h * 0.6}
-        wall={T.pink}
-        window={{ x: w * 0.07, y: h * 0.05, w: w * 0.3, h: h * 0.17, curtain: T.yellow }}
-        rug={{ cx: cx, cy: h * 0.75, rx: w * 0.44, ry: h * 0.12, color: T.yellow }}
-      />
       {/* animal */}
       <Animated.View
         pointerEvents="none"

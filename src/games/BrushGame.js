@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import { T } from "../theme";
+import { M, resting } from "../minimal";
 import { useStagePan } from "../hooks/useStagePan";
 import { Prompt } from "../components/Prompt";
 import { BackButton } from "../components/BackButton";
 import { fx } from "../feedback";
 import { s } from "../layout";
 import { Toothbrush, FlossPick, Faucet, Cup } from "../art";
-import { RoomScene } from "../scenes";
 
 /* GAME 4: LOOK AFTER YOUR TEETH
    The whole routine, in order, for each friend at the sink:
@@ -23,10 +23,12 @@ import { RoomScene } from "../scenes";
    Then the next friend hops up. */
 
 const FRIENDS = [
-  { name: "Milo", skin: T.butter, teeth: 9, ears: null },
-  { name: "Bunny", skin: "#F3E8E5", teeth: 8, ears: "bunny", earColor: "#E8CFCB" },
-  { name: "Dino", skin: T.sage, teeth: 11, ears: "spikes", earColor: T.sageDeep },
-  { name: "Bear", skin: "#D9B98F", teeth: 9, ears: "round", earColor: "#C4A276" },
+  /* Every skin has to hold its own against sand now that no face has an
+     outline round it, so these are a step deeper than the old pastels. */
+  { name: "Milo", skin: "#F3D06B", teeth: 9, ears: null },
+  { name: "Bunny", skin: "#E9D6D0", teeth: 8, ears: "bunny", earColor: "#D6BBB4" },
+  { name: "Dino", skin: M.green.fill, teeth: 11, ears: "spikes", earColor: M.green.deep },
+  { name: "Bear", skin: M.tan.fill, teeth: 9, ears: "round", earColor: M.tan.deep },
 ];
 
 const SWISHES = 4; // side-to-side changes needed
@@ -76,7 +78,7 @@ export function BrushGame({ onDone, onHome }) {
   const teethH = mouthH * 0.4;
   const toothCenterY = teethTop + teethH / 2;
 
-  const basin = { x: dims.w * 0.06, y: dims.h * 0.68, w: dims.w * 0.88, h: dims.h * 0.17 };
+  const basin = { x: dims.w * 0.16, y: dims.h * 0.7, w: dims.w * 0.68, h: dims.h * 0.15 };
   const faucet = { size: dims.w * 0.34, x: dims.w * 0.56, y: dims.h * 0.68 - dims.w * 0.28 };
   const spout = { x: faucet.x + faucet.size * 0.7, y: faucet.y + faucet.size * 0.5 };
   const handle = { x: faucet.x + faucet.size * 0.2, y: faucet.y + faucet.size * 0.16 };
@@ -346,14 +348,14 @@ export function BrushGame({ onDone, onHome }) {
   const running = stage !== "floss" && stage !== "brush" && stage !== "tap";
 
   const hint = {
-    floss: `Slide the floss down between ${friend.name}'s teeth · ${gapsLeft} left`,
+    floss: `Floss ${friend.name}'s teeth · ${gapsLeft} left`,
     brush: `Brush ${friend.name}'s teeth`,
     tap: "Turn on the tap",
     fill: "Hold the cup under the water",
     sip: "Take the cup up to their mouth",
     swish: `Swish it side to side · ${Math.max(0, SWISHES - swishes)} more`,
     spit: "Now spit it into the basin",
-    cheer: `${friend.name} has a sparkly clean smile!`,
+    cheer: `${friend.name} has a clean smile`,
   }[stage];
 
   const puffScale = puff.interpolate({ inputRange: [0, 1], outputRange: [1, 1.16] });
@@ -366,15 +368,6 @@ export function BrushGame({ onDone, onHome }) {
       onLayout={(e) => setDims({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
       {...pan.panHandlers}
     >
-      <RoomScene
-        w={dims.w}
-        h={dims.h}
-        floorY={dims.h * 0.92}
-        wall={T.blue}
-        tiles
-        decor="mirror"
-        mirror={{ cx: dims.w / 2, cy: faceCy, r: faceSize * 0.62 }}
-      />
 
       {/* ---- ears ---- */}
       {friend.ears === "bunny" && (
@@ -461,9 +454,9 @@ export function BrushGame({ onDone, onHome }) {
       {teeth.map((t, i) => {
         const tx = mouthLeft + 12 + i * toothW;
         const p = t.plaque;
-        const r = Math.round(255 + (198 - 255) * p);
-        const g2 = Math.round(255 + (168 - 255) * p);
-        const b = Math.round(255 + (74 - 255) * p);
+        const r = Math.round(255 + (216 - 255) * p);
+        const g2 = Math.round(255 + (200 - 255) * p);
+        const b = Math.round(255 + (150 - 255) * p);
         return (
           <View
             key={`${friendIdx}-${t.id}`}
@@ -481,7 +474,6 @@ export function BrushGame({ onDone, onHome }) {
               borderTopRightRadius: 3,
             }}
           >
-            {p <= 0 && <Text style={styles.sparkle}>✨</Text>}
           </View>
         );
       })}
@@ -516,9 +508,8 @@ export function BrushGame({ onDone, onHome }) {
           top: basin.y,
           width: basin.w,
           height: basin.h,
-          backgroundColor: "#FFFFFF",
-          borderWidth: 2.5,
-          borderColor: T.ink,
+          backgroundColor: "#E4EAED",
+          ...resting,
           borderBottomLeftRadius: basin.w * 0.24,
           borderBottomRightRadius: basin.w * 0.24,
           borderTopLeftRadius: s(14),
@@ -581,18 +572,17 @@ export function BrushGame({ onDone, onHome }) {
 }
 
 const styles = StyleSheet.create({
-  eye: { position: "absolute", width: s(20), height: s(28), borderRadius: s(11), backgroundColor: T.ink },
+  eye: { position: "absolute", width: s(20), height: s(28), borderRadius: s(11), backgroundColor: T.line },
   happyEye: {
     position: "absolute",
     width: 32,
     height: 15,
     borderRadius: 10,
     borderTopWidth: 6,
-    borderTopColor: T.ink,
+    borderTopColor: T.line,
     backgroundColor: "transparent",
   },
   cheek: { position: "absolute", width: s(42), height: s(28), borderRadius: s(15), backgroundColor: T.blushDeep },
-  sparkle: { position: "absolute", top: -4, right: -3, fontSize: 13 },
   bunnyEar: { position: "absolute", width: 64, height: 150, borderRadius: 32 },
   roundEar: { position: "absolute", width: 96, height: 96, borderRadius: 48 },
   spike: {

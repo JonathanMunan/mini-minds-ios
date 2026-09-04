@@ -7,7 +7,6 @@ import { Prompt } from "../components/Prompt";
 import { BackButton } from "../components/BackButton";
 import { fx } from "../feedback";
 import { s } from "../layout";
-import { RoomScene } from "../scenes";
 
 /* GAME 9: TIE THE SHOE (v2)
    Real motions all the way through:
@@ -295,7 +294,6 @@ export function ShoeGame({ onDone, onHome }) {
       onLayout={(e) => setDims({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
       {...pan.panHandlers}
     >
-      <RoomScene w={w} h={h} floorY={shoeTop + bodyH + s(30)} wall={T.pink} decor="hooks" />
       {/* shoe body, top-down sneaker; viewBox maps shoeTop→y56, shoeTop+bodyH→y256 */}
       <SneakerBody
         left={cx - 114 * shoeUX}

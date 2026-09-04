@@ -7,7 +7,6 @@ import { BackButton } from "../components/BackButton";
 import { fx } from "../feedback";
 import { s } from "../layout";
 import { Broom, Rake, Vacuum, Dustpan, GardenBag, Bin, Mouse, Bunny, Teddy, Leaf } from "../art";
-import { RoomScene, YardScene } from "../scenes";
 
 /* GAME 1: TIDY UP
    Three worlds, each with its own mess, its own tool and its own way
@@ -340,22 +339,6 @@ export function SweepGame({ onDone, onHome }) {
       onLayout={(e) => setDims({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
       {...stagePan.panHandlers}
     >
-      {/* ---------- the world ---------- */}
-      {world.id === "kitchen" && (
-        <RoomScene
-          w={dims.w}
-          h={dims.h}
-          floorY={floorTop}
-          wall={T.yellow}
-          decor="counter"
-          window={{ x: dims.w * 0.58, y: dims.h * 0.05, w: dims.w * 0.26, h: dims.h * 0.19, curtain: T.pink }}
-        />
-      )}
-      {world.id === "yard" && <YardScene w={dims.w} h={dims.h} groundY={floorTop} />}
-      {world.id === "party" && (
-        <RoomScene w={dims.w} h={dims.h} floorY={floorTop} wall={T.purple} decor="party" />
-      )}
-
       {/* ---------- receptacle ---------- */}
       {world.mode === "pan" && (
         <>

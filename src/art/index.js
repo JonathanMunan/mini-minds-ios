@@ -64,11 +64,14 @@ export function WateringCan({ size, style, tilt = 0 }) {
   return (
     <Art size={size} style={style}>
       <G rotation={tilt} origin="50, 55">
-        <Path d="M8 46 L30 38 L34 52 L12 58 Z" fill={T.blueDeep} />
-        <Circle cx="10" cy="50" r="7" fill={T.blueDeep} />
-        <Rect x="28" y="34" width="52" height="42" rx="12" fill="#FFFFFF" />
-        <Path d="M56 34 Q78 30 78 16 L70 16 Q70 26 54 28 Z" fill={T.blueDeep} />
-        <Rect x="34" y="42" width="9" height="18" rx="4.5" fill={T.blue} />
+        {/* The body used to be white, which only worked because it had
+            an ink outline round it. On sand it was a ghost, so the can
+            takes the palette's blue and the highlight does the shaping. */}
+        <Path d="M8 46 L30 38 L34 52 L12 58 Z" fill="#4E85A8" />
+        <Circle cx="10" cy="50" r="7" fill="#4E85A8" />
+        <Rect x="28" y="34" width="52" height="42" rx="12" fill="#6FA6C9" />
+        <Path d="M56 34 Q78 30 78 16 L70 16 Q70 26 54 28 Z" fill="#4E85A8" />
+        <Rect x="34" y="42" width="9" height="18" rx="4.5" fill="#FFFFFF" opacity="0.32" />
       </G>
     </Art>
   );

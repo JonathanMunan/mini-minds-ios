@@ -7,7 +7,6 @@ import { BackButton } from "../components/BackButton";
 import { fx } from "../feedback";
 import { s, isTablet } from "../layout";
 import { Butterfly, WateringCan, Sprout } from "../art";
-import { GardenScene } from "../scenes";
 
 /* GAME 5: WATER THE GARDEN
    Four sprouts in a garden bed. Carry the watering can over each one
@@ -127,7 +126,6 @@ export function WaterGame({ onDone, onHome }) {
       onLayout={(e) => setDims({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
       {...pan.panHandlers}
     >
-      <GardenScene w={w} h={h} soilY={soilY} />
 
       {/* plants */}
       {plots.map((g, i) => {
@@ -139,11 +137,11 @@ export function WaterGame({ onDone, onHome }) {
         return (
           <View key={`${cycle}-${i}`} pointerEvents="none">
             {/* mound */}
-            <View style={[styles.mound, { left: px - 34, top: bedY - 8 }]} />
+            <View style={[styles.mound, { left: px - s(42), top: bedY - s(9) }]} />
             {/* sprout leaves when tiny */}
             {g < 0.3 && (
-              <View style={{ position: "absolute", left: px - s(16), top: bedY - s(30) }}>
-                <Sprout size={s(32)} />
+              <View style={{ position: "absolute", left: px - s(22), top: bedY - s(40) }}>
+                <Sprout size={s(44)} />
               </View>
             )}
             {/* stem */}
@@ -225,7 +223,7 @@ export function WaterGame({ onDone, onHome }) {
           position: "absolute",
           left: cx - s(55),
           top: canY,
-          opacity: canX == null ? 0.45 : 1,
+          opacity: canX == null ? 0.8 : 1,
           transform: [
             { translateX: 34 },
             { rotate: canTilt.interpolate({ inputRange: [0, 1], outputRange: ["-4deg", "26deg"] }) },
@@ -266,32 +264,6 @@ export function WaterGame({ onDone, onHome }) {
 
 const styles = StyleSheet.create({
   sunWrap: { position: "absolute", top: 70, right: 24, opacity: 0.9 },
-  bed: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "#8A6B4A" },
-  grass: { position: "absolute", left: 0, right: 0, height: 10, backgroundColor: T.sageDeep, opacity: 0.5 },
-  mound: { position: "absolute", width: s(68), height: s(16), borderRadius: s(8), backgroundColor: "#7A5C3E" },
+  mound: { position: "absolute", width: s(84), height: s(18), borderRadius: s(9), backgroundColor: "#C09A72" },
   leaf: { position: "absolute", width: s(40), height: s(22), borderRadius: s(12), backgroundColor: T.sage },
-  canBody: { width: s(84), height: s(56), backgroundColor: T.sky, borderColor: T.skyDeep, borderWidth: 5, borderRadius: s(16) },
-  canSpout: {
-    position: "absolute",
-    left: -24,
-    top: 12,
-    width: 36,
-    height: 16,
-    backgroundColor: T.sky,
-    borderColor: T.skyDeep,
-    borderWidth: 5,
-    borderRadius: 6,
-    transform: [{ rotate: "-22deg" }],
-  },
-  canHandle: {
-    position: "absolute",
-    top: -18,
-    right: 16,
-    width: 40,
-    height: 26,
-    borderColor: T.skyDeep,
-    borderWidth: 7,
-    borderRadius: 20,
-    borderBottomColor: "transparent",
-  },
 });
