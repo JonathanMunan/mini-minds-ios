@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import Svg, { Path, Ellipse, Rect } from "react-native-svg";
 import { T } from "../theme";
+import { M } from "../minimal";
 import { useStagePan } from "../hooks/useStagePan";
 import { Prompt } from "../components/Prompt";
 import { BackButton } from "../components/BackButton";
@@ -14,15 +15,18 @@ import { s } from "../layout";
    2. Drag each lace end UP to pull out a bunny ear.
    3. Wiggle the loops to snug the bow tight.
    A new sneaker colour every time. */
-/* Pastels but a notch stronger than the theme tints, so the toe cap,
-   collar and heel band actually read against the body colour. */
+/* The shoe wears the same four colours as everything else. They are a
+   good deal stronger than the pastels this used to use, which is what a
+   single flat shape needs to hold a screen on its own. */
 const SHOES = [
-  { body: "#A5CBE7", deep: "#5B8DB8" },
-  { body: "#F2BBAA", deep: "#CE7B62" },
-  { body: "#B5D8A8", deep: "#7BA96B" },
-  { body: "#F6DE9C", deep: "#D4A94E" },
+  { body: M.blue.fill, deep: M.blue.deep },
+  { body: M.red.fill, deep: M.red.deep },
+  { body: M.green.fill, deep: M.green.deep },
+  { body: M.yellow.fill, deep: M.yellow.deep },
 ];
 const LACE = "#FFFDF8";
+const SOLE = "#DFD8C9";  // the rubber rim, one tone off the sand
+const PANEL = "#FBF7EE"; // the lacing panel the eyelets sit on
 const ROWS = 5; // eyelet rows → 4 zig-zag segments
 const SEGS = ROWS - 1;
 const EAR_MIN = 46; // drag height needed to keep a bunny ear
@@ -42,62 +46,42 @@ function SneakerBody({ left, top, w, h, tilt, body, deep }) {
       preserveAspectRatio="none"
       style={{ position: "absolute", left, top, transform: [{ rotate: `${tilt}deg` }] }}
     >
-      {/* rubber sole rim peeking out around the upper */}
+      {/* Six flat shapes, no outlines and no stitching. The old sneaker
+          carried a stroke on every layer plus a dashed toe seam, and all
+          that line work read as noise rather than as detail. */}
+
+      {/* the sole, as a rim just proud of the upper all the way round */}
       <Path
-        d="M58 24 C72 0 156 0 170 24 C188 46 198 68 203 96 C212 142 216 192 216 236 C216 280 204 310 168 320 Q114 330 60 320 C24 310 12 280 12 236 C12 192 16 142 25 96 C30 68 40 46 58 24 Z"
-        fill={LACE}
-        stroke={deep}
-        strokeWidth={4}
+        d="M61 31 C75 3 153 3 167 31 C182 53 190 77 194 104 C198 138 196 169 196 193 C200 219 209 237 212 259 C215 296 201 315 167 323 Q114 333 60 323 C25 316 10 296 13 257 C17 231 28 208 34 178 C32 157 28 132 32 102 C36 76 45 53 61 31 Z"
+        fill={SOLE}
       />
-      {/* upper: narrow heel widening to the ball, flat rounded toe */}
+      {/* The upper. A shoe from above is narrow at the heel, pulled in at
+          the arch and widest at the ball; putting that waist back is most
+          of what makes this read as a shoe rather than as a case. */}
       <Path
-        d="M66 34 C78 14 150 14 162 34 C178 54 188 72 193 96 C201 140 206 190 206 234 C206 272 196 300 162 308 Q114 316 66 308 C32 300 22 272 22 234 C22 190 27 140 35 96 C40 72 50 54 66 34 Z"
+        d="M70 40 C82 16 146 16 158 40 C172 60 180 80 184 106 C188 138 186 168 186 192 C190 218 199 236 202 258 C205 290 193 306 160 312 Q114 320 66 312 C32 306 19 288 22 256 C26 230 38 208 44 178 C42 156 38 132 42 104 C46 80 55 60 70 40 Z"
         fill={body}
-        stroke={deep}
-        strokeWidth={5}
       />
-      {/* heel band around the collar */}
+      {/* toe cap, a band across the front rather than half the shoe */}
       <Path
-        d="M66 34 C78 14 150 14 162 34 C170 44 176 54 180 66 Q114 84 48 66 C52 54 58 44 66 34 Z"
+        d="M48 268 Q114 246 180 268 C182 290 172 304 156 309 Q114 316 72 309 C56 304 46 290 48 268 Z"
         fill={deep}
-        opacity={0.3}
       />
-      {/* toe cap */}
+      {/* The tongue. This used to be a broad pale panel filling most of
+          the shoe, with the eyelets sitting on it; on a real shoe that
+          pale strip is the tongue, it is narrow, and the eyelets sit on
+          the coloured upper either side of it. That one correction is
+          what stopped this reading as a case with a lid. */}
       <Path
-        d="M25 244 Q114 212 203 244 C202 272 194 298 162 307 Q114 315 66 307 C34 298 24 272 25 244 Z"
-        fill={deep}
-        opacity={0.5}
+        d="M96 50 L132 50 C138 50 141 56 141 64 L143 198 C143 208 138 214 130 214 L98 214 C90 214 85 208 85 198 L87 64 C87 56 90 50 96 50 Z"
+        fill={PANEL}
       />
-      {/* stitching around the toe cap */}
-      <Path
-        d="M30 252 Q114 220 198 252"
-        fill="none"
-        stroke={LACE}
-        strokeWidth={3}
-        strokeDasharray="9 7"
-        strokeLinecap="round"
-        opacity={0.8}
-      />
-      {/* vamp, the lacing panel the eyelets sit on */}
-      <Path
-        d="M76 70 L152 70 C166 70 174 80 176 96 L190 220 C192 240 180 250 164 252 L64 252 C48 250 36 240 38 220 L52 96 C54 80 62 70 76 70 Z"
-        fill={LACE}
-        opacity={0.5}
-      />
-      <Path
-        d="M76 70 L152 70 C166 70 174 80 176 96 L190 220 C192 240 180 250 164 252 L64 252 C48 250 36 240 38 220 L52 96 C54 80 62 70 76 70 Z"
-        fill="none"
-        stroke={deep}
-        strokeWidth={3}
-        opacity={0.65}
-      />
-      {/* tongue peeking out above the panel */}
-      <Rect x={86} y={50} width={56} height={30} rx={14} fill={deep} opacity={0.6} />
-      {/* heel tab */}
-      <Rect x={102} y={8} width={24} height={14} rx={7} fill={deep} />
-      {/* collar, the ankle opening */}
-      <Ellipse cx={114} cy={44} rx={48} ry={17} fill={T.card} stroke={deep} strokeWidth={4.5} />
-      <Ellipse cx={114} cy={46} rx={33} ry={10} fill={deep} opacity={0.4} />
+      {/* The ankle opening. Filled with sand it merged with the cream
+          tongue below and the two read as one keyhole. It is the dark
+          inside of the shoe, and the tongue coming out from under it is
+          what settles what the whole picture is. */}
+      <Ellipse cx={114} cy={46} rx={44} ry={18} fill={deep} />
+      <Ellipse cx={114} cy={48} rx={33} ry={12} fill="#39352F" opacity={0.4} />
     </Svg>
   );
 }
@@ -150,16 +134,26 @@ export function ShoeGame({ onDone, onHome }) {
   // ---- geometry ----
   const { w, h } = dims;
   const cx = w / 2;
-  const SHOE_W = Math.min(w * 0.84, s(330));
   const shoeTop = h * 0.36;
   const bodyH = s(230);
-  const Lx = cx - SHOE_W / 2 + s(100);
-  const Rx = cx + SHOE_W / 2 - s(100);
-  // Sneaker art frame: eyelet columns sit at viewBox x 48/180 (66 units
-  // off center) and the grid spans viewBox y 56→256, so px-per-unit is
-  // derived per axis and the Svg stretches (preserveAspectRatio="none").
-  const shoeUX = (SHOE_W / 2 - s(100)) / 66; // horizontal px per unit
+  /* Sneaker art frame. This used to derive the scale FROM the eyelet
+     spacing, which meant the eyelets always sat 66 units off centre and
+     the lacing panel had to be wide enough to hold them: two thirds of
+     the shoe's width, so the shoe read as a case with a lid rather than
+     as a shoe. Scale now comes from the shoe's own width, and the eyelet
+     columns are placed from it, so the panel can be a strip down the
+     instep the way it is on a real shoe.
+
+     The grid spans viewBox y 56→256, so px-per-unit is derived per axis
+     and the Svg stretches (preserveAspectRatio="none"). */
   const shoeUY = bodyH / 200; // vertical px per unit
+  /* Uniform. The art is drawn 228x330 and has to keep that shape: taking
+     the horizontal scale from a separate target width stretched the shoe
+     sideways, which is what made it squat and lumpy. */
+  const shoeUX = shoeUY;
+  const EYE_U = 36; // eyelet columns, in viewBox units either side of centre
+  const Lx = cx - EYE_U * shoeUX;
+  const Rx = cx + EYE_U * shoeUX;
   // The whole sneaker sits tilted like a shoe dropped on the floor; the
   // Svg rotates around its own center, so every gameplay point rotates
   // around that same center to stay glued to the art.
