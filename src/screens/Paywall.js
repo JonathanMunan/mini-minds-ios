@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from "react";
 import { deepLinkToSubscriptions } from "expo-iap";
 import { View, Text, Pressable, StyleSheet, Modal, Linking } from "react-native";
 import { T, F, heading } from "../theme";
+import { M, resting } from "../minimal";
+import { MMomo } from "../artMin";
 import { usePremium } from "../premium";
 import { fx } from "../feedback";
 
@@ -73,7 +75,9 @@ export function Paywall({ onClose }) {
     <Modal transparent visible animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={styles.card}>
-          <Text style={styles.flower}>🌼</Text>
+          <View style={styles.crest}>
+            <MMomo size={64} cheering={false} />
+          </View>
           <Text style={styles.title}>MiniMinds Plus</Text>
           <Text style={styles.body}>
             Unlock all nine calm activities, and every new one we add. Made by an
@@ -175,50 +179,47 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: 22,
   },
-  card: { backgroundColor: T.bg, borderRadius: 30, padding: 26, width: "100%", maxWidth: 430 },
-  flower: { fontSize: 40, alignSelf: "center", marginBottom: 4 },
+  card: { backgroundColor: T.bg, borderRadius: 30, padding: 26, width: "100%", maxWidth: 430, ...resting },
+  crest: { alignSelf: "center", marginBottom: 2 },
   title: { ...heading(26), textAlign: "center" },
-  body: { fontSize: 14, color: T.inkSoft, marginTop: 8, textAlign: "center", lineHeight: 20, fontFamily: F.body },
+  body: { fontSize: 14, color: M.hint, marginTop: 8, textAlign: "center", lineHeight: 20, fontFamily: F.body },
   rows: { marginVertical: 18, gap: 7 },
   row: { fontSize: 14, color: T.ink, lineHeight: 20, fontFamily: F.bodyMedium },
   plan: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: T.card,
+    backgroundColor: M.faint,
     borderRadius: 18,
-    borderWidth: 2.5,
-    borderColor: T.wood,
     paddingVertical: 13,
     paddingHorizontal: 16,
     marginBottom: 10,
   },
-  planOn: { borderColor: T.sageDeep, backgroundColor: "#EEF2E4" },
+  planOn: { backgroundColor: M.green.fill },
   planLabel: { fontSize: 16, fontFamily: F.bodyBold, color: T.ink },
-  planPer: { fontSize: 12.5, color: T.inkSoft, marginTop: 1, fontFamily: F.body },
-  planPrice: { fontSize: 18, fontFamily: F.bodyBold, color: T.accent },
-  ctaOff: { opacity: 0.5 },
-  note: { marginTop: 10, fontSize: 13, fontFamily: F.bodyMedium, color: T.accent, textAlign: "center" },
-  activeBox: { backgroundColor: T.card, borderRadius: 18, padding: 16, alignItems: "center", marginBottom: 6 },
+  planPer: { fontSize: 12.5, color: M.hint, marginTop: 1, fontFamily: F.body },
+  planPrice: { fontSize: 18, fontFamily: F.bodyBold, color: T.ink },
+  ctaOff: { backgroundColor: "#C5BEB0", ...resting, shadowOpacity: 0 },
+  note: { marginTop: 10, fontSize: 13, fontFamily: F.bodyMedium, color: M.hint, textAlign: "center" },
+  activeBox: { backgroundColor: M.faint, borderRadius: 18, padding: 16, alignItems: "center", marginBottom: 6 },
   activeTitle: { fontSize: 18, fontFamily: F.bodyBold, color: T.ink },
-  activeBody: { fontSize: 13.5, fontFamily: F.body, color: T.inkSoft, textAlign: "center", marginTop: 4, lineHeight: 19 },
-  manageBtn: { marginTop: 12, backgroundColor: T.sage, borderRadius: 14, paddingVertical: 11, paddingHorizontal: 18 },
+  activeBody: { fontSize: 13.5, fontFamily: F.body, color: M.hint, textAlign: "center", marginTop: 4, lineHeight: 19 },
+  manageBtn: { marginTop: 12, backgroundColor: M.green.fill, borderRadius: 14, paddingVertical: 11, paddingHorizontal: 18 },
   manageText: { fontSize: 15, fontFamily: F.bodyBold, color: T.ink },
   retry: { marginTop: 10, alignItems: "center", paddingVertical: 6 },
-  retryText: { fontSize: 13, fontFamily: F.bodyMedium, color: T.accent, textAlign: "center" },
+  retryText: { fontSize: 13, fontFamily: F.bodyMedium, color: M.blue.deep, textAlign: "center" },
   cta: {
-    backgroundColor: T.sage,
+    backgroundColor: T.accent,
     borderRadius: 20,
     paddingVertical: 16,
     alignItems: "center",
     marginTop: 6,
-    borderWidth: 2.5,
-    borderColor: T.sageDeep,
+    ...resting,
   },
-  ctaText: { fontSize: 17, fontFamily: F.bodyBold, color: T.ink },
-  fine: { fontSize: 10.5, color: T.inkSoft, marginTop: 12, textAlign: "center", lineHeight: 15, fontFamily: F.body },
+  ctaText: { fontSize: 17, fontFamily: F.bodyBold, color: "#FFFFFF" },
+  fine: { fontSize: 10.5, color: M.hint, marginTop: 12, textAlign: "center", lineHeight: 15, fontFamily: F.body },
   legalRow: { flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 10, gap: 8 },
-  legalLink: { fontSize: 12, color: T.inkSoft, fontFamily: F.bodySemi, textDecorationLine: "underline" },
-  legalDot: { fontSize: 12, color: T.inkSoft },
+  legalLink: { fontSize: 12, color: M.hint, fontFamily: F.bodySemi, textDecorationLine: "underline" },
+  legalDot: { fontSize: 12, color: M.hint },
   footerRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 14, paddingHorizontal: 6 },
-  footerLink: { fontSize: 14, color: T.accent, fontFamily: F.bodyBold },
+  footerLink: { fontSize: 14, color: M.blue.deep, fontFamily: F.bodyBold },
 });

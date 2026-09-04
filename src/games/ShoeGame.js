@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
-import { View, Text, StyleSheet } from "react-native";
-import Svg, { Path, Ellipse, Rect } from "react-native-svg";
+import { View, StyleSheet } from "react-native";
+import Svg, { Path, Ellipse } from "react-native-svg";
 import { T } from "../theme";
 import { M } from "../minimal";
 import { useStagePan } from "../hooks/useStagePan";
@@ -377,8 +377,6 @@ export function ShoeGame({ onDone, onHome }) {
           )}
           {done && (
             <>
-              <Text pointerEvents="none" style={{ position: "absolute", left: collarTop.x - 92, top: collarY - 96, fontSize: 26 }}>✨</Text>
-              <Text pointerEvents="none" style={{ position: "absolute", left: collarTop.x + 62, top: collarY - 80, fontSize: 22 }}>✨</Text>
             </>
           )}
         </>

@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { View, Text, Pressable, StyleSheet, ScrollView } from "react-native";
 import { T, F, heading } from "../theme";
+import { M } from "../minimal";
+import { MMomo } from "../artMin";
 import { fs, s } from "../layout";
 import { useScreenTime, LIMIT_OPTIONS } from "../screenTime";
 import { fx } from "../feedback";
@@ -28,7 +30,9 @@ export function Onboarding({ onDone }) {
     return (
       <View style={styles.wrap}>
         <View style={styles.card}>
-          <Text style={styles.flower}>🌼</Text>
+          <View style={styles.crest}>
+            <MMomo size={fs(72)} cheering={false} />
+          </View>
           <Text style={styles.title}>Hello, grown-up</Text>
           <Text style={styles.body}>
             MiniMinds is a quiet corner for little hands: nine everyday activities
@@ -36,9 +40,9 @@ export function Onboarding({ onDone }) {
           </Text>
 
           <View style={styles.points}>
-            <Text style={styles.point}>🚫  No ads, no tracking, works offline</Text>
-            <Text style={styles.point}>🏆  No points, streaks, or ways to lose</Text>
-            <Text style={styles.point}>♾️  Play is open-ended and never pulls them back</Text>
+            <Text style={styles.point}>✓  No ads, no tracking, works offline</Text>
+            <Text style={styles.point}>✓  No points, streaks, or ways to lose</Text>
+            <Text style={styles.point}>✓  Play is open-ended and never pulls them back</Text>
           </View>
 
           <Text style={styles.small}>
@@ -58,7 +62,6 @@ export function Onboarding({ onDone }) {
     <View style={styles.wrap}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}>
         <View style={styles.card}>
-          <Text style={styles.flower}>⏱️</Text>
           <Text style={styles.title}>Daily screen time</Text>
           <Text style={styles.body}>
             When the time is up, MiniMinds rings a soft bell and drifts into a calm
@@ -99,11 +102,11 @@ export function Onboarding({ onDone }) {
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: T.bg, justifyContent: "center", padding: 24 },
   card: { alignSelf: "center", width: "100%", maxWidth: s(460), paddingHorizontal: 6 },
-  flower: { fontSize: fs(46), alignSelf: "center", marginBottom: 6 },
+  crest: { alignSelf: "center", marginBottom: 4 },
   title: { ...heading(fs(28)), textAlign: "center" },
   body: {
     fontSize: fs(16),
-    color: T.inkSoft,
+    color: M.hint,
     textAlign: "center",
     lineHeight: fs(23),
     marginTop: 10,
@@ -112,7 +115,7 @@ const styles = StyleSheet.create({
   point: { fontSize: fs(15), color: T.ink, lineHeight: fs(22), fontFamily: F.body },
   small: {
     fontSize: fs(13.5),
-    color: T.inkSoft,
+    color: M.hint,
     textAlign: "center",
     lineHeight: fs(19),
     marginTop: 22,
@@ -122,21 +125,17 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     paddingHorizontal: 18,
     borderRadius: 16,
-    backgroundColor: T.card,
-    borderWidth: 2.5,
-    borderColor: T.wood,
+    backgroundColor: M.faint,
   },
-  chipOn: { backgroundColor: T.sage, borderColor: T.sageDeep },
+  chipOn: { backgroundColor: M.green.fill },
   chipText: { fontSize: fs(16), fontFamily: F.bodyBold, color: T.ink },
   chipTextOn: { color: T.ink },
   cta: {
-    backgroundColor: T.sky,
+    backgroundColor: M.blue.fill,
     borderRadius: 22,
     paddingVertical: 17,
     alignItems: "center",
     marginTop: 26,
-    borderWidth: 2.5,
-    borderColor: T.skyDeep,
   },
   ctaText: { fontSize: fs(17), fontFamily: F.bodyBold, color: T.ink },
 });

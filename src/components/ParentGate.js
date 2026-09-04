@@ -1,6 +1,7 @@
 import React, { useRef, useState, useCallback } from "react";
 import { View, Text, Pressable, StyleSheet, Animated, Modal } from "react-native";
 import { T, F, heading } from "../theme";
+import { M, resting } from "../minimal";
 import { fx } from "../feedback";
 
 /* A parental gate, read the number word and tap the matching numeral.
@@ -122,6 +123,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: T.bg,
     borderRadius: 30,
+    ...resting,
     paddingVertical: 32,
     paddingHorizontal: 28,
     alignItems: "center",
@@ -129,10 +131,10 @@ const styles = StyleSheet.create({
     maxWidth: 400,
   },
   title: { ...heading(23) },
-  sub: { fontSize: 14, color: T.inkSoft, marginTop: 8, fontFamily: F.body },
+  sub: { fontSize: 14, color: M.hint, marginTop: 8, fontFamily: F.body },
   word: {
     ...heading(42),
-    color: T.accent,
+    color: M.blue.deep,
     marginTop: 6,
     marginBottom: 24,
   },
@@ -146,14 +148,12 @@ const styles = StyleSheet.create({
   numBtn: {
     width: 82,
     height: 76,
-    borderRadius: 20,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 2,
-    borderColor: T.ink,
+    borderRadius: 22,
+    backgroundColor: M.faint,
     alignItems: "center",
     justifyContent: "center",
   },
-  numBtnPressed: { backgroundColor: T.yellow, transform: [{ translateY: 2 }] },
+  numBtnPressed: { backgroundColor: M.blue.fill },
   numText: { fontSize: 30, fontFamily: F.bodyBold, color: T.ink },
-  cancel: { fontSize: 15, color: T.inkSoft, fontFamily: F.bodySemi },
+  cancel: { fontSize: 15, color: M.hint, fontFamily: F.bodySemi },
 });

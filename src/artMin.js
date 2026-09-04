@@ -147,7 +147,7 @@ export const MTeddy = ({ size, color = "#D9B48F", deep = "#B08A63" }) =>
    of flat shapes was the loudest thing left in the app. This is the same
    character in the same language as everything she is standing on:
    warm grey, one cream belly, two dots and a tail. */
-export const MMomo = ({ size, cheering = true }) => {
+export const MMomo = ({ size, cheering = true, asleep = false }) => {
   const grey = "#B9B4AC";
   const deep = "#9A948B";
   return box(
@@ -169,10 +169,22 @@ export const MMomo = ({ size, cheering = true }) => {
       <Ellipse cx="50" cy="60" rx="30" ry="34" fill={grey} />
       <Ellipse cx="50" cy="70" rx="18" ry="22" fill="#F6EFE2" />
       {/* arms: up when cheering, tucked in when not */}
-      <Circle cx={cheering ? 12 : 22} cy={cheering ? 48 : 66} r="10" fill={grey} />
-      <Circle cx={cheering ? 88 : 78} cy={cheering ? 48 : 66} r="10" fill={grey} />
-      <Circle cx="41" cy="50" r="4.5" fill="#2E2A25" />
-      <Circle cx="59" cy="50" r="4.5" fill="#2E2A25" />
+      <Circle cx={cheering && !asleep ? 12 : 22} cy={cheering && !asleep ? 48 : 66} r="10" fill={grey} />
+      <Circle cx={cheering && !asleep ? 88 : 78} cy={cheering && !asleep ? 48 : 66} r="10" fill={grey} />
+      {asleep ? (
+        <Path
+          d="M35 50 q6 6 12 0 M53 50 q6 6 12 0"
+          stroke="#2E2A25"
+          strokeWidth="2.6"
+          fill="none"
+          strokeLinecap="round"
+        />
+      ) : (
+        <>
+          <Circle cx="41" cy="50" r="4.5" fill="#2E2A25" />
+          <Circle cx="59" cy="50" r="4.5" fill="#2E2A25" />
+        </>
+      )}
       <Ellipse cx="50" cy="61" rx="4.5" ry="3.4" fill="#D79E96" />
     </>
   );
@@ -241,6 +253,21 @@ export const MSocks = ({ color, trim }) =>
 /* Towels and washcloths really are rectangles, so they keep the plain
    card and are not listed here. */
 export const GARMENT_ART = { tee: MTee, trousers: MTrousers, dress: MDress, socks: MSocks };
+
+/* The moon on the sleep screen, which was the 🌙 emoji: a glossy,
+   gradient-shaded thing on a screen of flat shapes. */
+export const MMoon = ({ size, color = "#F0DFA6", ground = "#3B4A63" }) =>
+  box(
+    size,
+    <>
+      {/* Carved from two circles rather than drawn as one crescent path:
+          an arc pair whose second radius is smaller than half the chord
+          gets its radius scaled up by the spec, which quietly collapsed
+          the shape. This always works, and it costs one more circle. */}
+      <Circle cx="46" cy="52" r="42" fill={color} />
+      <Circle cx="74" cy="40" r="38" fill={ground} />
+    </>
+  );
 
 export const MIN_ART = {
   circle: MCircle,

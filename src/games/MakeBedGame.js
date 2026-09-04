@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { View, Text, StyleSheet, Pressable, Animated } from "react-native";
+import { View, StyleSheet, Pressable, Animated } from "react-native";
 import Svg, { Path, G, Rect, Defs, LinearGradient, Stop } from "react-native-svg";
 import { T } from "../theme";
 import { M, resting } from "../minimal";
