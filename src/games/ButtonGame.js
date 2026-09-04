@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
-import { View, StyleSheet, Pressable, Animated, LayoutAnimation, PanResponder, useWindowDimensions } from "react-native";
+import { View, StyleSheet, Pressable, Animated, LayoutAnimation, PanResponder } from "react-native";
 import { T } from "../theme";
+import { M } from "../minimal";
 import { Prompt } from "../components/Prompt";
 import { BackButton } from "../components/BackButton";
 import { fx } from "../feedback";
@@ -11,11 +12,15 @@ import { s } from "../layout";
    pull all the way up. New colours every time round. */
 const COUNT = 6;
 const OUTFITS = [
-  { coat: T.lav, deep: T.lavDeep },
-  { coat: T.sky, deep: T.skyDeep },
-  { coat: T.sage, deep: T.sageDeep },
-  { coat: T.blush, deep: T.blushDeep },
+  { coat: M.blue.fill, deep: M.blue.deep },
+  { coat: M.green.fill, deep: M.green.deep },
+  { coat: M.red.fill, deep: M.red.deep },
+  { coat: M.yellow.fill, deep: M.yellow.deep },
 ];
+/* The coat cycles through every colour in the palette, so a fastened
+   button cannot be one of them or it would vanish on its own coat. It
+   is a pale disc; an unfastened one is an empty ring. */
+const FASTENED = "#FBF3E4";
 
 const COAT_W = s(262);
 const COAT_H = s(344);
@@ -23,10 +28,7 @@ const TRACK_TOP = s(60);
 const TRACK_BOTTOM = COAT_H - s(40);
 const TRACK_H = TRACK_BOTTOM - TRACK_TOP;
 
-import { RoomScene } from "../scenes";
-
 export function ButtonGame({ onDone, onHome }) {
-  const { width: winW, height: winH } = useWindowDimensions();
   const [outfitIdx, setOutfitIdx] = useState(0);
   const [stage, setStage] = useState("buttons"); // "buttons" | "zip"
   const [done, setDone] = useState(() => Array(COUNT).fill(false));
@@ -106,12 +108,11 @@ export function ButtonGame({ onDone, onHome }) {
   };
 
   const count = done.filter(Boolean).length;
-  const gap = 22 * (1 - count / COUNT) + 2;
+  const gap = s(12) * (1 - count / COUNT) + 2;
   const zipY = TRACK_BOTTOM - zip * TRACK_H;
 
   return (
     <View style={{ flex: 1, backgroundColor: T.bg, alignItems: "center", justifyContent: "center" }}>
-      <RoomScene w={winW} h={winH} floorY={winH * 0.82} wall={T.yellow} decor="wardrobe" />
       {stage === "buttons" ? (
         <View style={styles.coat}>
           <View style={[styles.panel, styles.leftPanel, { marginRight: gap, backgroundColor: outfit.coat }]}>
@@ -124,9 +125,11 @@ export function ButtonGame({ onDone, onHome }) {
             </View>
           </View>
           <View style={[styles.panel, styles.rightPanel, { marginLeft: gap, backgroundColor: outfit.coat }]}>
-            <View style={[styles.pocket, { borderColor: outfit.deep }]} />
+            <View style={[styles.pocket, { backgroundColor: outfit.deep }]} />
           </View>
-          <View style={[styles.collar, { backgroundColor: outfit.deep }]} />
+          <View style={[styles.collar, { backgroundColor: outfit.deep }]}>
+            <View style={styles.neck} />
+          </View>
           <View style={styles.buttonColumn} pointerEvents="box-none">
             {done.map((on, i) => (
               <Pressable key={i} onPress={() => fasten(i)} hitSlop={16} style={styles.hit}>
@@ -134,8 +137,8 @@ export function ButtonGame({ onDone, onHome }) {
                   style={[
                     styles.button,
                     on
-                      ? { backgroundColor: T.butter, borderWidth: 4, borderColor: T.butterDeep }
-                      : { borderWidth: 4, borderColor: outfit.deep, backgroundColor: "rgba(76,67,58,0.06)" },
+                      ? { backgroundColor: FASTENED, borderWidth: s(3), borderColor: outfit.deep }
+                      : { borderWidth: s(4), borderColor: outfit.deep },
                     { transform: [{ scale: scales[i] }] },
                   ]}
                 >
@@ -150,7 +153,9 @@ export function ButtonGame({ onDone, onHome }) {
         <View style={styles.coat}>
           <View style={[styles.panel, styles.leftPanel, { marginRight: 4, backgroundColor: zipOutfit.coat }]} />
           <View style={[styles.panel, styles.rightPanel, { marginLeft: 4, backgroundColor: zipOutfit.coat }]} />
-          <View style={[styles.collar, { backgroundColor: zipOutfit.deep }]} />
+          <View style={[styles.collar, { backgroundColor: zipOutfit.deep }]}>
+            <View style={styles.neck} />
+          </View>
 
           {/* open gap above the zip, closed teeth below it */}
           <View pointerEvents="none" style={[styles.zipGapOpen, { top: TRACK_TOP - 10, height: Math.max(0, zipY - (TRACK_TOP - 10)) }]} />
@@ -184,19 +189,37 @@ export function ButtonGame({ onDone, onHome }) {
 
 const styles = StyleSheet.create({
   coat: { width: COAT_W, height: COAT_H, alignItems: "center", justifyContent: "center" },
-  panel: { position: "absolute", top: 0, bottom: 0, width: COAT_W / 2 - 4, borderWidth: 2, borderColor: T.ink },
-  leftPanel: { right: "50%", borderTopRightRadius: 8, borderBottomRightRadius: 8 },
-  rightPanel: { left: "50%", borderTopLeftRadius: 8, borderBottomLeftRadius: 8 },
+  panel: { position: "absolute", top: 0, bottom: 0, width: COAT_W / 2 - 4 },
+  leftPanel: {
+    right: "50%",
+    borderTopLeftRadius: s(52),
+    borderTopRightRadius: s(8),
+    borderBottomLeftRadius: s(16),
+    borderBottomRightRadius: s(8),
+  },
+  rightPanel: {
+    left: "50%",
+    borderTopRightRadius: s(52),
+    borderTopLeftRadius: s(8),
+    borderBottomRightRadius: s(16),
+    borderBottomLeftRadius: s(8),
+  },
   collar: {
     position: "absolute",
-    top: -6,
-    borderWidth: 2,
-    borderColor: T.ink,
-    width: s(122),
-    height: s(42),
-    borderBottomLeftRadius: 42,
-    borderBottomRightRadius: 42,
+    top: 0,
+    width: COAT_W,
+    height: s(30),
+    borderTopLeftRadius: s(52),
+    borderTopRightRadius: s(52),
+    alignItems: "center",
     zIndex: 3,
+  },
+  neck: {
+    width: s(92),
+    height: s(30),
+    borderBottomLeftRadius: s(46),
+    borderBottomRightRadius: s(46),
+    backgroundColor: M.bg,
   },
   buttonColumn: {
     position: "absolute",
@@ -209,10 +232,10 @@ const styles = StyleSheet.create({
   hit: {},
   button: { width: s(34), height: s(34), borderRadius: s(17), alignItems: "center", justifyContent: "center" },
   holeSlot: { height: s(34), justifyContent: "center" },
-  thread: { width: 12, height: 4, borderRadius: 2, backgroundColor: T.ink, opacity: 0.5 },
+  thread: { width: 12, height: 4, borderRadius: 2, backgroundColor: T.line, opacity: 0.45 },
   holeColumn: { position: "absolute", right: 6, top: 78, bottom: 46, justifyContent: "space-between", zIndex: 4 },
   hole: { width: 24, height: 8, borderRadius: 4, opacity: 0.55 },
-  pocket: { position: "absolute", left: 22, bottom: 58, width: 58, height: 50, borderWidth: 4, borderRadius: 8, opacity: 0.55 },
+  pocket: { position: "absolute", left: 22, bottom: 58, width: 58, height: 50, borderRadius: 10, opacity: 0.34 },
   zipGapOpen: { position: "absolute", width: 14, backgroundColor: T.bg, zIndex: 2 },
   zipClosed: {
     position: "absolute",

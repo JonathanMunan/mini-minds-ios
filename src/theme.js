@@ -18,6 +18,10 @@ export const T = {
   card: "#FFFFFF", // white cards sit on sand, outlined in ink
   ink: "#141414", // text + 2px borders
   inkSoft: "#6B6B6B", // secondary text
+  /* Eyes, mouths, whiskers. In the minimal language nothing is
+     outlined, but a few strokes ARE the drawing rather than a border
+     around it, and those keep a soft near-black rather than pure ink. */
+  line: "#2E2A25",
   accent: "#FC6629", // hot orange: CTAs, prices, markers. SPARING.
 
   /* --- the four pastels --- */
