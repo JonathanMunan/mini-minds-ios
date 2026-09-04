@@ -122,6 +122,24 @@ export const MBalloon = ({ size, color, deep }) =>
     </>
   );
 
+export const MTeddy = ({ size, color = "#D9B48F", deep = "#B08A63" }) =>
+  box(
+    size,
+    <>
+      <Circle cx="24" cy="20" r="13" fill={color} />
+      <Circle cx="76" cy="20" r="13" fill={color} />
+      <Circle cx="24" cy="20" r="6.5" fill={deep} />
+      <Circle cx="76" cy="20" r="6.5" fill={deep} />
+      <Ellipse cx="50" cy="76" rx="30" ry="23" fill={color} />
+      <Ellipse cx="50" cy="80" rx="16" ry="13" fill={deep} />
+      <Circle cx="50" cy="42" r="27" fill={color} />
+      <Ellipse cx="50" cy="50" rx="14" ry="11" fill={deep} />
+      <Circle cx="50" cy="45" r="4" fill="#2E2A25" />
+      <Circle cx="40" cy="36" r="3.4" fill="#2E2A25" />
+      <Circle cx="60" cy="36" r="3.4" fill="#2E2A25" />
+    </>
+  );
+
 export const MIN_ART = {
   circle: MCircle,
   square: MSquare,
@@ -134,4 +152,5 @@ export const MIN_ART = {
   beetle: MBeetle,
   flower: MFlower,
   balloon: MBalloon,
+  teddy: MTeddy,
 };

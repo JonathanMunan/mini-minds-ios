@@ -31,10 +31,22 @@ export const M = {
   blue: { key: "blue", fill: "#6FA6C9", deep: "#4E85A8" },
   green: { key: "green", fill: "#8CBE84", deep: "#6B9C63" },
   yellow: { key: "yellow", fill: "#EDBF5D", deep: "#CC9E3C" },
+  tan: { key: "tan", fill: "#D9B48F", deep: "#B08A63" },   // fur, wood, anything warm
+  cloth: { key: "cloth", fill: "#FFFFFF", deep: "#E6DFD2" }, // sheets and pillows
 };
 
-/* The only shadow in the system: soft, blurred, and used to show that
-   something is off the page in a child's hand. */
+/* Two shadows, and only two. `resting` separates a big pale object from
+   the sand it sits on, since nothing has an outline to do that job any
+   more. `lifted` is stronger and appears only while a child is holding
+   something, so the screen stays flat until a finger touches it. */
+export const resting = {
+  shadowColor: "#3A342B",
+  shadowOpacity: 0.1,
+  shadowRadius: 18,
+  shadowOffset: { width: 0, height: 8 },
+  elevation: 4,
+};
+
 export const lifted = {
   shadowColor: "#3A342B",
   shadowOpacity: 0.2,
