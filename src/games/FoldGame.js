@@ -1,13 +1,14 @@
 import React, { useState, useRef, useEffect } from "react";
 import { View, Text, StyleSheet, LayoutAnimation, Animated } from "react-native";
 import { T, F } from "../theme";
-import { M } from "../minimal";
+import { M, resting } from "../minimal";
 import { useStagePan } from "../hooks/useStagePan";
 import { Prompt } from "../components/Prompt";
 import { BackButton } from "../components/BackButton";
 import { fx } from "../feedback";
 import { s } from "../layout";
 import { Basket, Washer, Dresser, ClothesRack, Hanger, FoldArrow } from "../art";
+import { GARMENT_ART } from "../artMin";
 
 /* GAME 2: WASH DAY
    The whole job, in the order you'd really do it:
@@ -62,14 +63,14 @@ export function FoldGame({ onDone, onHome }) {
   const gestureRef = useRef(null); // fold gesture start
   const busyRef = useRef(false);
 
-  const laundryFloor = dims.h * 0.44;
+  const laundryFloor = dims.h * 0.34;
   const foldFloor = dims.h * 0.52;
   const inLaundry = phase === "sort" || phase === "load" || phase === "wash";
 
   /* --- fixed furniture --- */
   const washer = { x: dims.w * 0.6, y: laundryFloor - dims.w * 0.26, size: dims.w * 0.34 };
-  const bWhites = { x: dims.w * 0.08, y: dims.h * 0.755, size: s(100) };
-  const bColours = { x: dims.w * 0.56, y: dims.h * 0.755, size: s(100) };
+  const bWhites = { x: dims.w * 0.08, y: dims.h * 0.72, size: s(100) };
+  const bColours = { x: dims.w * 0.56, y: dims.h * 0.72, size: s(100) };
   const table = { x: dims.w * 0.08, y: dims.h * 0.62, w: dims.w * 0.84, h: s(18) };
   const dresser = { x: dims.w * 0.04, y: foldFloor - s(96), size: dims.w * 0.3 };
   const rackPos = { x: dims.w * 0.64, y: foldFloor - s(112), size: dims.w * 0.32 };
@@ -100,7 +101,7 @@ export function FoldGame({ onDone, onHome }) {
       ...it,
       key: `${it.id}-${Math.random().toString(36).slice(2, 7)}`,
       x: w * (0.24 + (i % 2) * 0.26),
-      y: h * (0.56 + Math.floor(i / 2) * 0.055) + (i % 2) * s(10),
+      y: h * (0.45 + Math.floor(i / 2) * 0.055) + (i % 2) * s(10),
       sorted: false,
       rot: -10 + i * 7,
     }));
@@ -267,7 +268,7 @@ export function FoldGame({ onDone, onHome }) {
             const overRack = near(grabbed.x, grabbed.y, R.rackPos.x + R.rackPos.size / 2, R.rackPos.y + R.rackPos.size * 0.3, s(80));
             if (!overRack) return;
             fx("complete");
-            setRack((v) => [...v, it.color]);
+            setRack((v) => [...v, { color: it.color, trim: it.trim }]);
             setOnHanger(false);
             nextItem();
           }
@@ -369,18 +370,33 @@ export function FoldGame({ onDone, onHome }) {
     return { w, h };
   };
 
-  const Garment = ({ it, w, h, showTrim = true }) => (
+  /* Before the first fold a garment is drawn as itself; after it, as the
+     neat rectangle a fold actually produces. Towels and washcloths were
+     always rectangles, so they keep the card the whole way through. */
+  const Garment = ({ it, w, h, folded = false }) => {
+    const Silhouette = folded ? null : GARMENT_ART[it.id];
+    if (Silhouette) {
+      return (
+        <View style={[{ width: w, height: h }, resting]}>
+          <Silhouette color={it.color} trim={it.trim} />
+        </View>
+      );
+    }
+    return (
     <View
-      style={{
-        width: w,
-        height: h,
-        backgroundColor: it.color,
-        borderRadius: s(14),
-        borderWidth: showTrim ? 3 : 0,
-        borderColor: it.trim,
-        overflow: "hidden",
-        justifyContent: "center",
-      }}
+      style={[
+        {
+          width: w,
+          height: h,
+          backgroundColor: it.color,
+          borderRadius: s(14),
+          overflow: "hidden",
+          justifyContent: "center",
+        },
+        /* The whites are the reason this is here: a white towel on sand
+           has no edge of its own now that nothing is outlined. */
+        resting,
+      ]}
     >
       {it.id === "towel" && (
         <>
@@ -388,26 +404,12 @@ export function FoldGame({ onDone, onHome }) {
           <View style={{ height: s(9), backgroundColor: it.trim, opacity: 0.55 }} />
         </>
       )}
-      {it.id === "socks" && (
-        <View style={{ flexDirection: "row", justifyContent: "space-evenly" }}>
-          <View style={{ width: s(10), height: s(34), borderRadius: s(5), backgroundColor: it.trim, opacity: 0.5 }} />
-          <View style={{ width: s(10), height: s(34), borderRadius: s(5), backgroundColor: it.trim, opacity: 0.5 }} />
-        </View>
-      )}
-      {it.id === "tee" && (
-        <View style={{ alignSelf: "center", width: s(40), height: s(12), borderRadius: s(8), backgroundColor: it.trim, opacity: 0.6, position: "absolute", top: s(6) }} />
-      )}
-      {it.id === "dress" && (
-        <View style={{ alignSelf: "center", width: s(44), height: s(14), borderBottomLeftRadius: s(18), borderBottomRightRadius: s(18), backgroundColor: it.trim, opacity: 0.6, position: "absolute", top: 0 }} />
-      )}
       {it.id === "washcloth" && (
         <View style={{ alignSelf: "center", width: "62%", height: "58%", borderRadius: s(8), borderWidth: 2, borderColor: it.trim, opacity: 0.55 }} />
       )}
-      {it.id === "trousers" && (
-        <View style={{ alignSelf: "center", width: s(4), height: "52%", borderRadius: s(2), backgroundColor: it.trim, opacity: 0.55, position: "absolute", bottom: s(6) }} />
-      )}
     </View>
-  );
+    );
+  };
 
   return (
     <View
@@ -484,7 +486,7 @@ export function FoldGame({ onDone, onHome }) {
           {/* things already hung up */}
           {rack.map((c, i) => (
             <View key={i} pointerEvents="none" style={[styles.at, { left: rackPos.x + s(14) + i * s(30), top: rackPos.y + s(6) }]}>
-              <Hanger size={s(58)} garment={c} trim={T.ink} />
+              <Hanger size={s(58)} garment={c.color} trim={c.trim} />
             </View>
           ))}
           {/* things already in the drawer */}
@@ -527,7 +529,7 @@ export function FoldGame({ onDone, onHome }) {
                 pointerEvents="none"
                 style={[styles.at, { left: cx - box.w / 2, top: cy - box.h / 2, transform: [{ rotate: wob }, { scale: dragging ? 1.06 : 1 }] }]}
               >
-                <Garment it={current} w={box.w} h={box.h} />
+                <Garment it={current} w={box.w} h={box.h} folded={foldStep > 0} />
                 {/* fold creases build up as it gets smaller */}
                 {foldStep > 0 && (
                   <View style={{ position: "absolute", left: s(6), right: s(6), top: s(5), height: 2.5, borderRadius: 2, backgroundColor: "rgba(20,20,20,0.22)" }} />
@@ -543,13 +545,6 @@ export function FoldGame({ onDone, onHome }) {
             </View>
           )}
         </>
-      )}
-
-      {/* ================= CHEER ================= */}
-      {phase === "cheer" && (
-        <View pointerEvents="none" style={styles.cheer}>
-          <Text style={styles.cheerText}>🧺</Text>
-        </View>
       )}
 
       <Prompt>{hint}</Prompt>
@@ -578,6 +573,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   countText: { color: "#FFFFFF", fontFamily: F.bodyBold, fontSize: s(13) },
-  cheer: { position: "absolute", left: 0, right: 0, top: "42%", alignItems: "center" },
-  cheerText: { fontSize: s(92) },
 });

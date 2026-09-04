@@ -140,6 +140,108 @@ export const MTeddy = ({ size, color = "#D9B48F", deep = "#B08A63" }) =>
     </>
   );
 
+/* Momo, flat.
+
+   The painted Momo still lives on the home screen, but she also pops up
+   to cheer INSIDE the games, and a watercolour mouse landing on a screen
+   of flat shapes was the loudest thing left in the app. This is the same
+   character in the same language as everything she is standing on:
+   warm grey, one cream belly, two dots and a tail. */
+export const MMomo = ({ size, cheering = true }) => {
+  const grey = "#B9B4AC";
+  const deep = "#9A948B";
+  return box(
+    size,
+    <>
+      {/* Ears sit higher and closer in than they first did, because at
+          the old size and spread they swallowed the raised paws. */}
+      <Circle cx="28" cy="20" r="16" fill={grey} />
+      <Circle cx="72" cy="20" r="16" fill={grey} />
+      <Circle cx="28" cy="20" r="10" fill="#E9BFB8" />
+      <Circle cx="72" cy="20" r="10" fill="#E9BFB8" />
+      <Path
+        d="M86 78 Q98 78 96 66 Q94 58 88 60"
+        stroke={deep}
+        strokeWidth="4"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <Ellipse cx="50" cy="60" rx="30" ry="34" fill={grey} />
+      <Ellipse cx="50" cy="70" rx="18" ry="22" fill="#F6EFE2" />
+      {/* arms: up when cheering, tucked in when not */}
+      <Circle cx={cheering ? 12 : 22} cy={cheering ? 48 : 66} r="10" fill={grey} />
+      <Circle cx={cheering ? 88 : 78} cy={cheering ? 48 : 66} r="10" fill={grey} />
+      <Circle cx="41" cy="50" r="4.5" fill="#2E2A25" />
+      <Circle cx="59" cy="50" r="4.5" fill="#2E2A25" />
+      <Ellipse cx="50" cy="61" rx="4.5" ry="3.4" fill="#D79E96" />
+    </>
+  );
+};
+
+/* --- laundry ------------------------------------------------------
+   Wash Day draws a garment as a rounded rectangle because folding it
+   halves its width or height, and only a rectangle survives that. But
+   before the first fold there is no reason for a t-shirt to look like a
+   card, so these silhouettes stand in until a fold is made.
+
+   Each keeps its own box rather than a shared 100x100 one, so trousers
+   are not squashed into a square. */
+const garment = (w, h, children) => (
+  <Svg width="100%" height="100%" viewBox={`0 0 ${w} ${h}`}>
+    {children}
+  </Svg>
+);
+
+export const MTee = ({ color, trim }) =>
+  garment(
+    120,
+    112,
+    <>
+      <Path
+        d="M42 8 L30 13 L6 34 L22 53 L32 44 L32 100 Q60 107 88 100 L88 44 L98 53 L114 34 L90 13 L78 8 Q60 25 42 8 Z"
+        fill={color}
+      />
+      <Path d="M42 8 Q60 25 78 8 L71 4 Q60 17 49 4 Z" fill={trim} />
+    </>
+  );
+
+export const MTrousers = ({ color, trim }) =>
+  garment(
+    100,
+    130,
+    <>
+      <Path d="M15 16 L85 16 L79 124 Q79 128 75 128 L57 128 Q53 128 53 124 L50 66 L47 124 Q47 128 43 128 L25 128 Q21 128 21 124 Z" fill={color} />
+      <Rect x="13" y="4" width="74" height="15" rx="5" fill={trim} />
+    </>
+  );
+
+export const MDress = ({ color, trim }) =>
+  garment(
+    110,
+    132,
+    <>
+      <Path d="M34 16 L44 9 Q55 20 66 9 L76 16 L81 46 L97 118 Q55 130 13 118 L29 46 Z" fill={color} />
+      <Path d="M44 9 Q55 20 66 9 L60 5 Q55 11 50 5 Z" fill={trim} />
+      <Rect x="28" y="48" width="54" height="9" rx="4.5" fill={trim} opacity="0.55" />
+    </>
+  );
+
+export const MSocks = ({ color, trim }) =>
+  garment(
+    116,
+    78,
+    <>
+      <Path d="M12 8 H38 V42 Q38 56 52 58 H60 V72 H44 Q18 70 14 42 Z" fill={color} />
+      <Path d="M64 8 H90 V42 Q90 56 104 58 H112 V72 H96 Q70 70 66 42 Z" fill={color} />
+      <Rect x="12" y="6" width="26" height="10" rx="4" fill={trim} />
+      <Rect x="64" y="6" width="26" height="10" rx="4" fill={trim} />
+    </>
+  );
+
+/* Towels and washcloths really are rectangles, so they keep the plain
+   card and are not listed here. */
+export const GARMENT_ART = { tee: MTee, trousers: MTrousers, dress: MDress, socks: MSocks };
+
 export const MIN_ART = {
   circle: MCircle,
   square: MSquare,
@@ -153,4 +255,5 @@ export const MIN_ART = {
   flower: MFlower,
   balloon: MBalloon,
   teddy: MTeddy,
+  momo: MMomo,
 };

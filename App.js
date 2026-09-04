@@ -12,7 +12,7 @@ import { Onboarding } from "./src/screens/Onboarding";
 import { ParentGate } from "./src/components/ParentGate";
 import { LockScreen } from "./src/components/LockScreen";
 import { ScreenTimeProvider, useScreenTime } from "./src/screenTime";
-import { Momo } from "./src/momo";
+import { MMomo } from "./src/artMin";
 import { fx } from "./src/feedback";
 import { PremiumProvider } from "./src/premium";
 import { SweepGame } from "./src/games/SweepGame";
@@ -78,7 +78,7 @@ function MomoCheerPop({ tick }) {
         zIndex: 30,
       }}
     >
-      <Momo pose="cheer" height={130} />
+      <MMomo size={130} />
     </Animated.View>
   );
 }
