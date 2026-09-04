@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { View, Text, StyleSheet, Animated, PanResponder } from "react-native";
 import { T } from "../theme";
+import { M } from "../minimal";
 import { Prompt } from "../components/Prompt";
 import { BackButton } from "../components/BackButton";
 import { fx } from "../feedback";
@@ -141,7 +142,7 @@ export function FeedGame({ onDone, onHome }) {
   const full = fed >= REQUESTS_PER_GUEST;
   const gap = Math.min(s(88), w * 0.2);
   const startX = cx - gap * 1.5 - s(25);
-  const homeFor = (id) => ({ x: startX + id * gap, y: h * 0.685 });
+  const homeFor = (id) => ({ x: startX + id * gap, y: h * 0.634 });
 
   return (
     <View
@@ -177,14 +178,14 @@ export function FeedGame({ onDone, onHome }) {
       )}
 
       {/* fullness hearts */}
-      <View pointerEvents="none" style={{ position: "absolute", top: h * 0.34, alignSelf: "center", flexDirection: "row", gap: 6 }}>
+      <View pointerEvents="none" style={{ position: "absolute", top: h * 0.42, alignSelf: "center", flexDirection: "row", gap: 6 }}>
         {Array.from({ length: REQUESTS_PER_GUEST }).map((_, i) => (
           <Heart key={i} size={s(26)} filled={i < fed} />
         ))}
       </View>
 
       {/* tray */}
-      <View pointerEvents="none" style={[styles.tray, { left: cx - s(170), top: h * 0.705, width: s(340) }]} />
+      <View pointerEvents="none" style={[styles.tray, { left: cx - s(170), top: h * 0.62, width: s(340) }]} />
 
       {/* foods */}
       {!full &&
@@ -235,11 +236,12 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: T.card,
   },
+  /* The tray is the one surface in the game. It is a single flat tone a
+     shade off the sand rather than a translucent wood colour. */
   tray: {
     position: "absolute",
     height: s(88),
     borderRadius: s(22),
-    backgroundColor: T.wood,
-    opacity: 0.55,
+    backgroundColor: M.faint,
   },
 });

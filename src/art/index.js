@@ -306,9 +306,9 @@ export function Bone({ size, style }) {
 export function Meat({ size, style }) {
   return (
     <Art size={size} style={style}>
-      <Path d="M26 30 Q50 16 74 30 Q88 40 82 60 Q74 82 50 84 Q26 82 18 60 Q12 40 26 30 Z" fill={T.clayDeep} />
-      <Path d="M34 40 Q50 30 66 40 Q76 48 70 60 Q62 72 50 72 Q38 72 30 60 Q24 48 34 40 Z" fill={T.blushDeep} />
-      <Rect x="44" y="76" width="12" height="20" rx="6" fill={T.card} />
+      <Path d="M26 30 Q50 16 74 30 Q88 40 82 60 Q74 82 50 84 Q26 82 18 60 Q12 40 26 30 Z" fill="#C4634A" />
+      <Path d="M34 40 Q50 30 66 40 Q76 48 70 60 Q62 72 50 72 Q38 72 30 60 Q24 48 34 40 Z" fill="#E9917A" />
+      <Rect x="44" y="74" width="13" height="22" rx="6.5" fill="#FBF5E6" stroke="#B08A63" strokeWidth="2.5" />
     </Art>
   );
 }
@@ -317,10 +317,13 @@ export function Drumstick({ size, style }) {
   return (
     <Art size={size} style={style}>
       <G rotation={-25} origin="50, 50">
-        <Circle cx="42" cy="38" r="26" fill={T.clayDeep} />
-        <Circle cx="36" cy="32" r="10" fill={T.clay} opacity={0.55} />
-        <Rect x="52" y="52" width="14" height="38" rx="7" fill={T.card} />
-        <Circle cx="62" cy="88" r="10" fill={T.card} />
+        {/* The bone was white, which vanished on both the tray and the
+            sand. It keeps a tan line, the way the Bone in the thought
+            bubble does, because here the line IS the drawing. */}
+        <Circle cx="42" cy="38" r="26" fill="#E27D62" />
+        <Circle cx="36" cy="32" r="10" fill="#FFFFFF" opacity={0.22} />
+        <Rect x="52" y="52" width="14" height="38" rx="7" fill="#FBF5E6" stroke="#B08A63" strokeWidth="2.5" />
+        <Circle cx="62" cy="88" r="10" fill="#FBF5E6" stroke="#B08A63" strokeWidth="2.5" />
       </G>
     </Art>
   );
@@ -362,8 +365,8 @@ export function Apple({ size, style, color = T.clayDeep }) {
 export function Banana({ size, style }) {
   return (
     <Art size={size} style={style}>
-      <Path d="M20 26 Q22 62 52 78 Q78 90 86 72 Q66 74 48 60 Q30 46 32 24 Z" fill={T.butter} />
-      <Path d="M20 26 Q22 58 48 74 Q40 54 32 24 Z" fill={T.butterDeep} opacity={0.55} />
+      <Path d="M20 26 Q22 62 52 78 Q78 90 86 72 Q66 74 48 60 Q30 46 32 24 Z" fill="#EDBF5D" />
+      <Path d="M20 26 Q22 58 48 74 Q40 54 32 24 Z" fill="#CC9E3C" opacity={0.5} />
       <Rect x="18" y="16" width="14" height="14" rx="6" fill={T.sageDeep} />
     </Art>
   );
@@ -693,7 +696,7 @@ export function Washer({ size, style, open = false, spinning = false, load = 0 }
   const dr = 30; // drum radius on the 100 grid
   return (
     <Art size={size} style={style}>
-      <Rect x="8" y="8" width="84" height="88" rx="14" fill="#FFFFFF" />
+      <Rect x="8" y="8" width="84" height="88" rx="16" fill="#EAECEA" />
       {/* control panel */}
       <Rect x="16" y="14" width="68" height="14" rx="7" fill={T.blue} stroke={T.blueDeep} strokeWidth="1.5" />
       <Circle cx="26" cy="21" r="4" fill={spinning ? T.accent : T.blueDeep} />
@@ -721,7 +724,6 @@ export function Washer({ size, style, open = false, spinning = false, load = 0 }
           <Path d="M36 50 A18 18 0 0 1 48 44" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" opacity={0.9} />
         </>
       )}
-      <Circle cx="50" cy="62" r={dr + 5} fill="none" stroke={T.line} strokeWidth="2" />
       {open && <Path d={`M82 62 a ${dr} ${dr} 0 0 1 -2 -18`} stroke={T.blueDeep} strokeWidth="4" fill="none" strokeLinecap="round" />}
     </Art>
   );

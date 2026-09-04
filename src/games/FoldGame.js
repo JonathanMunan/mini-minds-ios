@@ -436,7 +436,7 @@ export function FoldGame({ onDone, onHome }) {
             return (
               <View key={b} pointerEvents="none" style={[styles.at, { left, top, alignItems: "center" }]}>
                 <Basket size={pos.size} />
-                <View style={[styles.tag, { backgroundColor: b === "whites" ? "#FFFFFF" : "#C490D1" }]}>
+                <View style={styles.tag}>
                   <Text style={styles.tagText}>{b === "whites" ? "whites" : "colours"}</Text>
                 </View>
                 {baskets[b] > 0 && (
