@@ -1,26 +1,22 @@
 import React, { useState, useRef, useEffect } from "react";
-import { View, Text, StyleSheet, Animated, PanResponder } from "react-native";
-import { T, F } from "../theme";
-import { Prompt } from "../components/Prompt";
-import { BackButton } from "../components/BackButton";
+import { View, StyleSheet, Animated, PanResponder } from "react-native";
+import { M, MPrompt, MBack, Bin, lifted } from "../minimal";
+import { MIN_ART } from "../artMin";
 import { fx } from "../feedback";
 import { s } from "../layout";
-import { Ball, Block, ToyCar, Duck, Bird, Beetle, Flower, Balloon } from "../art";
-import { RoomScene } from "../scenes";
 
 /* GAME 6: SORT IT OUT
    Levels get harder as you go: three colours, then four, then a
    different idea altogether, sorting the same colour by size.
 
-   Every object takes its colour from the basket it belongs in, so what
-   a child sees always matches what they are being asked to match. */
+   Drawn in the minimal language. There is no room, no floor and no
+   label on any bin, because the colour IS the label: a two-year-old
+   cannot read "red", so the word was only ever decoration.
 
-const COLORS = {
-  red: { key: "red", label: "red", fill: "#EE9C8A", deep: "#C86F5B" },
-  blue: { key: "blue", label: "blue", fill: "#8CBFE2", deep: "#5A90B8" },
-  green: { key: "green", label: "green", fill: "#9BCB8B", deep: "#6B9C5E" },
-  yellow: { key: "yellow", label: "yellow", fill: "#F2CE68", deep: "#C9A33A" },
-};
+   Every object takes its colour from the bin it belongs in, so what a
+   child sees always matches what they are being asked to match. */
+
+const COLORS = { red: M.red, blue: M.blue, green: M.green, yellow: M.yellow };
 
 const SIZES = {
   big: { key: "big", label: "big", scale: 1 },
@@ -29,7 +25,6 @@ const SIZES = {
 };
 
 const SHAPES = ["circle", "square", "triangle"];
-const ART = { ball: Ball, block: Block, car: ToyCar, duck: Duck, bird: Bird, beetle: Beetle, balloon: Balloon };
 
 const LEVELS = [
   { id: "shapes", mode: "color", bins: ["red", "blue", "green"], kinds: SHAPES, n: 9, label: "shape" },
@@ -39,34 +34,14 @@ const LEVELS = [
   { id: "size", mode: "size", bins: ["big", "medium", "small"], n: 9, label: "ball" },
 ];
 
-/* one object, always wearing its bin's colour */
+/* One object, always wearing its bin's colour. A flower keeps a yellow
+   middle whatever colour its petals are, because that is the one part
+   of a flower a child expects not to change. */
 function Piece({ item, size }) {
-  const c = COLORS[item.color] || COLORS.blue;
-  if (item.kind) {
-    if (item.kind === "circle")
-      return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.fill, borderWidth: 3, borderColor: T.ink }} />;
-    if (item.kind === "square")
-      return <View style={{ width: size, height: size, borderRadius: size * 0.2, backgroundColor: c.fill, borderWidth: 3, borderColor: T.ink }} />;
-    return (
-      <View style={{ width: size, height: size * 0.9, alignItems: "center", justifyContent: "flex-end" }}>
-        <View
-          style={{
-            width: 0,
-            height: 0,
-            borderLeftWidth: size / 2,
-            borderRightWidth: size / 2,
-            borderBottomWidth: size * 0.86,
-            borderLeftColor: "transparent",
-            borderRightColor: "transparent",
-            borderBottomColor: c.fill,
-          }}
-        />
-      </View>
-    );
-  }
-  if (item.art === "flower") return <Flower size={size} petal={c.fill} center={COLORS.yellow.fill} />;
-  const Comp = ART[item.art] || Ball;
-  return <Comp size={size} color={c.fill} deep={c.deep} />;
+  const c = COLORS[item.color] || M.blue;
+  const Comp = MIN_ART[item.kind || item.art] || MIN_ART.ball;
+  const deep = item.art === "flower" ? M.yellow.fill : c.deep;
+  return <Comp size={size} color={c.fill} deep={deep} />;
 }
 
 function DragItem({ item, home, itemSize, onDrop }) {
@@ -85,7 +60,7 @@ function DragItem({ item, home, itemSize, onDrop }) {
       onPanResponderRelease: (_, g) => {
         Animated.spring(lift, { toValue: 0, useNativeDriver: false, friction: 6 }).start();
         if (onDrop(item, g)) return;
-        // wrong basket (or nowhere), wobble and go home
+        // wrong bin (or nowhere), wobble and go home
         shake.setValue(0);
         Animated.sequence([
           Animated.timing(shake, { toValue: 1, duration: 70, useNativeDriver: false }),
@@ -97,19 +72,23 @@ function DragItem({ item, home, itemSize, onDrop }) {
     })
   ).current;
 
-  const scale = lift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.16] });
+  const scale = lift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.14] });
   const rot = shake.interpolate({ inputRange: [-1, 1], outputRange: ["-9deg", "9deg"] });
+  // The screen is flat at rest; a shadow appears only under the finger.
+  const shadow = lift.interpolate({ inputRange: [0, 1], outputRange: [0, lifted.shadowOpacity] });
 
   return (
     <Animated.View
       style={[
         styles.item,
+        lifted,
         {
           left: home.x,
           top: home.y,
           width: itemSize,
           height: itemSize,
           zIndex: 5,
+          shadowOpacity: shadow,
           transform: [...pan.getTranslateTransform(), { scale }, { rotate: rot }],
         },
       ]}
@@ -120,7 +99,7 @@ function DragItem({ item, home, itemSize, onDrop }) {
   );
 }
 
-/* deal a level: every basket gets a fair share, order shuffled */
+/* deal a level: every bin gets a fair share, order shuffled */
 function deal(level) {
   const bins = level.bins;
   const out = [];
@@ -135,7 +114,7 @@ function deal(level) {
       out.push({ ...base, color: bin, art: level.arts[i % level.arts.length] });
     }
   }
-  // shuffle so the same basket is not always next in line
+  // shuffle so the same bin is not always next in line
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
@@ -150,33 +129,47 @@ export function SortGame({ onDone, onHome }) {
   const [items, setItems] = useState([]);
   const [potted, setPotted] = useState({});
   const cyclingRef = useRef(false);
-  const dimsRef = useRef(dims);
-  dimsRef.current = dims;
 
   const nBins = level.bins.length;
-  const basketW = Math.min(s(100), (dims.w - s(28)) / nBins - s(8));
-  const basketH = basketW * 0.94;
-  const basketGap = (dims.w - nBins * basketW) / (nBins + 1);
-  const basketTop = dims.h * 0.1;
-  // The frame is the basket BODY. The rendered column stacks a peek strip
-  // of half a basket above it, so the container top sits at y - h/2.
+  const binW = Math.min(s(110), (dims.w - s(40)) / nBins - s(14));
+  const binH = binW * 0.9;
+  const binGap = (dims.w - nBins * binW) / (nBins + 1);
+  const binTop = dims.h * 0.15;
+  // The frame is the bin BODY. The rendered column stacks a peek strip
+  // of half a bin above it, so the container top sits at y - h/2.
   const frameOf = (i) => ({
-    x: basketGap + i * (basketW + basketGap),
-    y: basketTop + basketH * 0.5,
-    w: basketW,
-    h: basketH,
+    x: binGap + i * (binW + binGap),
+    y: binTop + binH * 0.5,
+    w: binW,
+    h: binH,
   });
   const framesRef = useRef([]);
   framesRef.current = level.bins.map((_, i) => frameOf(i));
 
-  const itemSize = level.n > 9 ? s(50) : s(58);
-  const cols = level.n > 9 ? 4 : 3;
-  const rowGap = s(96);
-  const colGap = Math.min(s(104), (dims.w - s(40)) / cols);
-  const startX = (dims.w - (cols - 1) * colGap) / 2 - itemSize / 2;
+  /* The tray of loose pieces sits on the same column grid as the bins,
+     one directly under the other. Nothing about the layout hints at the
+     answer (the deal is shuffled), but the eye reads an ordered grid as
+     calm, and calm is most of what the minimal look is buying. */
+  const itemSize = level.n > 9 ? s(60) : s(70);
+  const cols = nBins;
+  const rows = Math.ceil(level.n / cols);
+  const colGap = binW + binGap;
+  const startX = binGap + binW / 2 - itemSize / 2;
+  /* The tray is centred in whatever room is left under the bins, so the
+     slack is shared top and bottom instead of pooling at the foot of a
+     tall screen. The cap stops an iPad from spreading the pieces so far
+     apart that they stop reading as one group. */
+  // The bin COLUMN starts half a bin above its body (that strip is where
+  // sorted pieces peek out), so the free space begins at f.y + f.h, not
+  // at binTop + binH. Measuring from the wrong one tipped the whole tray
+  // upwards and pooled the slack under the last row.
+  const trayArea = binTop + binH * 1.5;
+  const trayRoom = dims.h * 0.96 - trayArea;
+  const rowGap = rows > 1 ? Math.min(s(160), (trayRoom - itemSize) / (rows - 1)) : 0;
+  const trayTop = trayArea + (trayRoom - ((rows - 1) * rowGap + itemSize)) / 2;
   const homeFor = (slot) => ({
     x: startX + (slot % cols) * colGap,
-    y: dims.h * 0.46 + Math.floor(slot / cols) * rowGap,
+    y: trayTop + Math.floor(slot / cols) * rowGap,
   });
   const homeRef = useRef(homeFor);
   homeRef.current = homeFor;
@@ -215,10 +208,9 @@ export function SortGame({ onDone, onHome }) {
     return true;
   };
 
-  /* A level is finished only once every one of its pieces is in a
-     basket. Testing `items.length === 0` alone fired on the very first
-     render (before the opening deal had landed) and silently skipped
-     a level. */
+  /* A level is finished only once every one of its pieces is in a bin.
+     Testing `items.length === 0` alone fired on the very first render
+     (before the opening deal had landed) and silently skipped a level. */
   const pottedCount = Object.values(potted).reduce((a, b) => a + b.length, 0);
   useEffect(() => {
     if (cyclingRef.current || dims.w <= 1 || !initedRef.current) return;
@@ -235,62 +227,54 @@ export function SortGame({ onDone, onHome }) {
     }, 1300);
   }, [items, pottedCount, level.n, dims, onDone, levelIdx]);
 
-  const done = items.length === 0;
+  const done = items.length === 0 && pottedCount >= level.n;
   const hint = done
-    ? "All sorted!"
+    ? "All sorted"
     : level.mode === "size"
-    ? "Sort the balls: big, middle and small"
-    : `Put each ${level.label} in its colour`;
+    ? "Big, middle and small"
+    : "Match each colour";
 
   return (
     <View
-      style={{ flex: 1, backgroundColor: T.bg }}
+      style={styles.stage}
       onLayout={(e) => setDims({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
-      <RoomScene
-        w={dims.w}
-        h={dims.h}
-        floorY={dims.h * 0.42}
-        wall={T.yellow}
-        decor="bunting"
-        rug={{ cx: dims.w / 2, cy: dims.h * 0.78, rx: dims.w * 0.44, ry: dims.h * 0.14, color: T.blue }}
-      />
-
-      {/* ---- baskets ---- */}
+      {/* ---- bins ---- */}
       {level.bins.map((binKey, i) => {
         const f = frameOf(i);
         const isSize = level.mode === "size";
-        const c = isSize ? COLORS.blue : COLORS[binKey];
+        const c = isSize ? M.blue : COLORS[binKey];
         const inside = potted[binKey] || [];
+        const mark = f.w * 0.4 * (isSize ? SIZES[binKey].scale : 1);
         return (
           <View key={binKey} pointerEvents="none" style={[styles.at, { left: f.x, top: f.y - f.h * 0.5, width: f.w }]}>
-            {/* what is already in it, peeking over the rim */}
-            <View style={[styles.peek, { height: f.h * 0.5 }]}>
+            {/* What is already in it. The row is pulled down so the rim
+                (drawn after this, and therefore over it) crops each piece
+                about halfway. Sitting them ON the rim made a single piece
+                look like a lid balanced on the bin. */}
+            <View style={[styles.peek, { height: f.h * 0.5, marginBottom: -f.h * 0.13 }]}>
               {inside.slice(-4).map((it, k) => (
-                <View key={k} style={{ marginHorizontal: 1 }}>
-                  <Piece item={it} size={f.w * 0.26 * (it.sizeScale || 1)} />
+                /* A little sideways scatter, keyed off the piece's own id
+                   so it never jumps: a single piece landing dead centre
+                   read as a handle rather than as something in the bin. */
+                <View key={k} style={{ marginHorizontal: 1, transform: [{ translateX: ((it.id % 5) - 2) * f.w * 0.07 }] }}>
+                  <Piece item={it} size={f.w * 0.3 * (it.sizeScale || 1)} />
                 </View>
               ))}
             </View>
-            {/* the basket itself */}
-            <View style={[styles.basket, { height: f.h, backgroundColor: c.fill, borderColor: T.ink }]}>
-              <View style={[styles.rim, { backgroundColor: c.deep }]} />
-              <View style={[styles.weave, { borderColor: c.deep }]} />
+            {/* the bin itself */}
+            <View style={{ width: "100%", height: f.h }}>
+              <Bin width={f.w} height={f.h} fill={c.fill} deep={c.deep} />
+              {/* on the size round the bin shows the size it wants, cut
+                  out of it in sand rather than drawn on top of it */}
               {isSize ? (
-                <View style={styles.sizeMark}>
-                  <View
-                    style={{
-                      width: f.w * 0.42 * SIZES[binKey].scale,
-                      height: f.w * 0.42 * SIZES[binKey].scale,
-                      borderRadius: f.w,
-                      backgroundColor: "#FFFFFF",
-                      borderWidth: 2,
-                      borderColor: T.ink,
-                    }}
-                  />
-                </View>
+                <View
+                  style={[
+                    styles.sizeMark,
+                    { width: mark, height: mark, borderRadius: mark / 2, marginLeft: -mark / 2 },
+                  ]}
+                />
               ) : null}
-              <Text style={styles.tag}>{isSize ? SIZES[binKey].label : c.label}</Text>
             </View>
           </View>
         );
@@ -307,40 +291,16 @@ export function SortGame({ onDone, onHome }) {
         />
       ))}
 
-      <Prompt>{hint}</Prompt>
-      <BackButton onPress={onHome} />
+      <MPrompt tone={done ? "done" : undefined}>{hint}</MPrompt>
+      <MBack onPress={onHome} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  stage: { flex: 1, backgroundColor: M.bg },
   at: { position: "absolute" },
-  basket: {
-    width: "100%",
-    borderWidth: 2.5,
-    borderTopWidth: 0,
-    borderTopLeftRadius: 6,
-    borderTopRightRadius: 6,
-    borderBottomLeftRadius: 26,
-    borderBottomRightRadius: 26,
-    alignItems: "center",
-    justifyContent: "flex-end",
-    paddingBottom: s(7),
-    overflow: "hidden",
-  },
-  rim: { position: "absolute", top: 0, left: 0, right: 0, height: s(11) },
-  weave: {
-    position: "absolute",
-    top: s(20),
-    left: s(8),
-    right: s(8),
-    bottom: s(26),
-    borderWidth: 1.5,
-    borderRadius: s(8),
-    opacity: 0.45,
-  },
-  sizeMark: { position: "absolute", top: "34%", alignSelf: "center" },
-  tag: { fontFamily: F.bodyBold, fontSize: s(12.5), color: T.ink, opacity: 0.85 },
+  sizeMark: { position: "absolute", top: "38%", left: "50%", backgroundColor: M.bg },
   peek: { flexDirection: "row", justifyContent: "center", alignItems: "flex-end" },
   item: { position: "absolute", alignItems: "center", justifyContent: "center" },
 });
