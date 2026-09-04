@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { View, Text, StyleSheet, Animated } from "react-native";
+import { View, StyleSheet, Animated } from "react-native";
 import { T } from "../theme";
 import { M, resting } from "../minimal";
 import { useStagePan } from "../hooks/useStagePan";
@@ -7,31 +7,43 @@ import { Prompt } from "../components/Prompt";
 import { BackButton } from "../components/BackButton";
 import { fx } from "../feedback";
 import { s } from "../layout";
-import { Toothbrush, FlossPick, Faucet, Cup } from "../art";
+import { Toothbrush, Toothpaste, Cup } from "../art";
 
-/* GAME 4: LOOK AFTER YOUR TEETH
-   The whole routine, in order, for each friend at the sink:
+/* GAME 4: BRUSH THEIR TEETH
 
-     floss:  slide the pick down between the teeth to pop the bits out
-     brush:  scrub every tooth sparkling
-     tap:    turn the tap on
-     fill:   hold the cup under the water
-     sip:    carry the cup up to their mouth
-     swish:  swoosh side to side (watch the cheeks puff)
-     spit:   tip it down into the basin
+     paste:  pick the brush up and dab it on the toothpaste
+     brush:  scrub every tooth clean
+     rinse:  take the cup up for a drink
+     swish:  wiggle it side to side, and watch the cheeks puff
 
-   Then the next friend hops up. */
+   Then the next friend hops up.
+
+   This used to be the whole dental routine in seven stages: floss,
+   brush, turn the tap, fill the cup, carry it up, swish, spit. Four of
+   those seven existed only to rinse, and flossing asked a two-year-old
+   to hit the gap between two named teeth, the smallest target anywhere
+   in the app.
+
+   Four beats is the size that works. Each one is a single gesture and
+   none of them needs precision: pick up and dab, scrub, carry, wiggle.
+   What is gone is the machinery around the rinsing, not the routine.
+   Picking the brush up off the sink and touching it to the paste is
+   also how the brush gets into your hand, so the first beat doubles as
+   the hand-off into the second. */
 
 const FRIENDS = [
   /* Every skin has to hold its own against sand now that no face has an
      outline round it, so these are a step deeper than the old pastels. */
-  { name: "Milo", skin: "#F3D06B", teeth: 9, ears: null },
-  { name: "Bunny", skin: "#E9D6D0", teeth: 8, ears: "bunny", earColor: "#D6BBB4" },
-  { name: "Dino", skin: M.green.fill, teeth: 11, ears: "spikes", earColor: M.green.deep },
-  { name: "Bear", skin: M.tan.fill, teeth: 9, ears: "round", earColor: M.tan.deep },
+  { name: "Milo", skin: "#F3D06B", teeth: 7, ears: null },
+  { name: "Bunny", skin: "#E9D6D0", teeth: 6, ears: "bunny", earColor: "#D6BBB4" },
+  { name: "Dino", skin: M.green.fill, teeth: 8, ears: "spikes", earColor: M.green.deep },
+  { name: "Bear", skin: M.tan.fill, teeth: 7, ears: "round", earColor: M.tan.deep },
 ];
 
-const SWISHES = 4; // side-to-side changes needed
+/* Fewer teeth than before, so each one is a wider target and the whole
+   mouth comes clean in a reasonable number of strokes. */
+const SCRUB = 0.13; // plaque removed per brush stroke: ~8 strokes a tooth
+const SWISHES = 3; // side-to-side changes; low enough that a wiggle does it
 
 export function BrushGame({ onDone, onHome }) {
   const [dims, setDims] = useState({ w: 1, h: 1 });
@@ -39,15 +51,14 @@ export function BrushGame({ onDone, onHome }) {
   const friend = FRIENDS[friendIdx % FRIENDS.length];
   const N = friend.teeth;
 
-  const [stage, setStage] = useState("floss");
+  const [stage, setStage] = useState("paste");
   const [teeth, setTeeth] = useState(() => Array.from({ length: N }, (_, i) => ({ id: i, plaque: 1 })));
-  const [gaps, setGaps] = useState([]); // which gaps still need flossing
-  const [tool, setTool] = useState({ x: -400, y: -400, rot: -30 });
-  const [busy, setBusy] = useState(false); // brushing/flossing suds flag
-  const [tapTurn, setTapTurn] = useState(0);
-  const [cupFill, setCupFill] = useState(0);
-  const [cup, setCup] = useState(null); // {x,y} while being carried
+  const [tool, setTool] = useState(null); // null = still resting on the sink
+  const [pasted, setPasted] = useState(false);
   const [swishes, setSwishes] = useState(0);
+  const [busy, setBusy] = useState(false); // suds flag while scrubbing
+  const [cupFull, setCupFull] = useState(true);
+  const [cup, setCup] = useState(null); // {x,y} while being carried
   const puff = useRef(new Animated.Value(0)).current;
 
   const cyclingRef = useRef(false);
@@ -55,20 +66,21 @@ export function BrushGame({ onDone, onHome }) {
   const busyTO = useRef(null);
   const stageRef = useRef(stage);
   stageRef.current = stage;
-  const lastRef = useRef(null);
   const grabRef = useRef(null);
+  const cupRef = useRef(null);
+  cupRef.current = cup;
+  const toolRef = useRef(null);
+  toolRef.current = tool;
+  const pastedRef = useRef(false);
+  const lastXRef = useRef(null);
   const swishDirRef = useRef(0);
   const swishRef = useRef(0);
   swishRef.current = swishes;
-  const cupRef = useRef(null);
-  cupRef.current = cup;
-  const fillRef = useRef(0);
-  fillRef.current = cupFill;
 
   /* ---------- geometry ---------- */
   const cx = dims.w / 2;
   const faceSize = Math.min(dims.w * 0.74, s(310));
-  const faceCy = dims.h * 0.3;
+  const faceCy = dims.h * 0.36;
   const mouthW = faceSize * 0.64;
   const mouthH = faceSize * 0.36;
   const mouthTop = faceCy + faceSize * 0.03;
@@ -78,27 +90,26 @@ export function BrushGame({ onDone, onHome }) {
   const teethH = mouthH * 0.4;
   const toothCenterY = teethTop + teethH / 2;
 
+  /* Everything the child touches lives along the basin, left to right in
+     the order it gets used: brush, paste, cup. */
   const basin = { x: dims.w * 0.16, y: dims.h * 0.7, w: dims.w * 0.68, h: dims.h * 0.15 };
-  const faucet = { size: dims.w * 0.34, x: dims.w * 0.56, y: dims.h * 0.68 - dims.w * 0.28 };
-  const spout = { x: faucet.x + faucet.size * 0.7, y: faucet.y + faucet.size * 0.5 };
-  const handle = { x: faucet.x + faucet.size * 0.2, y: faucet.y + faucet.size * 0.16 };
-  const cupHome = { x: dims.w * 0.16, y: basin.y - s(6) };
+  const brushHome = { x: dims.w * 0.28, y: basin.y - s(6) };
+  const pasteSpot = { x: dims.w * 0.5, y: basin.y + s(10) };
+  const cupHome = { x: dims.w * 0.72, y: basin.y - s(2) };
   const mouthPoint = { x: cx, y: mouthTop + mouthH * 0.55 };
 
   const geo = useRef({});
-  geo.current = { mouthLeft, toothW, toothCenterY, teethTop, teethH, spout, handle, cupHome, mouthPoint, basin };
+  geo.current = { mouthLeft, toothW, toothCenterY, teethTop, teethH, brushHome, pasteSpot, cupHome, mouthPoint, basin };
 
   /* ---------- set up each friend ---------- */
   const startFriend = (n) => {
     setTeeth(Array.from({ length: n }, (_, i) => ({ id: i, plaque: 1 })));
-    // four gaps in the middle of the smile need flossing
-    const mid = Math.floor((n - 1) / 2);
-    const picks = [mid - 1, mid, mid + 1, mid + 2].filter((g) => g >= 0 && g < n - 1);
-    setGaps(picks.map((g) => ({ id: g, done: false })));
-    setStage("floss");
-    setTapTurn(0);
-    setCupFill(0);
+    setStage("paste");
+    setCupFull(true);
     setCup(null);
+    setTool(null);
+    setPasted(false);
+    pastedRef.current = false;
     setSwishes(0);
     swishDirRef.current = 0;
     cleanRef.current = 0;
@@ -106,7 +117,7 @@ export function BrushGame({ onDone, onHome }) {
 
   // Each stage advances exactly once. Without this the completion
   // chime and haptic re-fired on every finger move during the 500 ms
-  // hand-off, because the teeth/gaps arrays are new objects each event.
+  // hand-off, because the teeth array is a new object each event.
   const advancingRef = useRef(false);
   useEffect(() => {
     advancingRef.current = false;
@@ -126,45 +137,63 @@ export function BrushGame({ onDone, onHome }) {
     busyTO.current = setTimeout(() => setBusy(false), 170);
   };
 
-  const gapX = (i) => geo.current.mouthLeft + 12 + (i + 1) * geo.current.toothW;
+  const puffOnce = () =>
+    Animated.sequence([
+      Animated.timing(puff, { toValue: 1, duration: 150, useNativeDriver: true }),
+      Animated.timing(puff, { toValue: 0, duration: 150, useNativeDriver: true }),
+    ]).start();
+
+  /* the cup has arrived at the mouth: drink, then swish */
+  const drink = () => {
+    setCup(geo.current.mouthPoint);
+    setCupFull(false);
+    fx("water");
+    setStage("swish");
+  };
+
+  const finishFriend = () => {
+    cyclingRef.current = true;
+    fx("complete");
+    onDone("brush");
+    setStage("cheer");
+    setCup(null);
+    setTimeout(() => {
+      const nextIdx = friendIdx + 1;
+      setFriendIdx(nextIdx);
+      startFriend(FRIENDS[nextIdx % FRIENDS.length].teeth);
+      cyclingRef.current = false;
+    }, 1700);
+  };
 
   const pan = useStagePan(
     (x, y) => {
       const st = stageRef.current;
       const g = geo.current;
-      const last = lastRef.current;
-      const dx = last ? x - last.x : 0;
-      const dy = last ? y - last.y : 0;
-      const first = !last;
-      lastRef.current = { x, y };
+      const first = !grabRef.current;
       if (cyclingRef.current) return;
 
-      /* ---- floss: slide the pick down through a gap ---- */
-      if (st === "floss") {
-        setTool({ x, y, rot: 0 });
-        flash();
-        if (dy > 0.5) {
-          setGaps((gs) => {
-            let hit = false;
-            const next = gs.map((gp) => {
-              if (gp.done) return gp;
-              const gx = gapX(gp.id);
-              if (Math.abs(x - gx) < s(30) && y > g.teethTop - s(24) && y < g.teethTop + g.teethH + s(28)) {
-                hit = true;
-                return { ...gp, done: true };
-              }
-              return gp;
-            });
-            if (hit) fx("sparkle");
-            return next;
-          });
+      /* ---- paste: pick the brush up and dab it on the tube ---- */
+      if (st === "paste") {
+        if (first) {
+          const b = toolRef.current || g.brushHome;
+          grabRef.current = Math.hypot(x - b.x, y - b.y) < s(96) ? true : null;
+          if (grabRef.current) fx("pop");
+        }
+        if (!grabRef.current) return;
+        setTool({ x, y, rot: -30 });
+        // a generous dab: anywhere over the tube counts
+        if (Math.hypot(x - g.pasteSpot.x, y - g.pasteSpot.y) < s(86)) {
+          pastedRef.current = true;
+          setPasted(true);
+          fx("sparkle");
+          setStage("brush");
         }
         return;
       }
 
       /* ---- brush: scrub the plaque off ---- */
       if (st === "brush") {
-        setTool((b) => ({ x, y, rot: x < b.x - 2 ? -16 : x > b.x + 2 ? -44 : b.rot }));
+        setTool((b) => ({ x, y, rot: b && x < b.x - 2 ? -16 : b && x > b.x + 2 ? -44 : b ? b.rot : -30 }));
         fx("swish");
         flash();
         setTeeth((ts) =>
@@ -172,123 +201,74 @@ export function BrushGame({ onDone, onHome }) {
             if (t.plaque <= 0) return t;
             const tcx = g.mouthLeft + 12 + (i + 0.5) * g.toothW;
             const d = Math.hypot(tcx - x, g.toothCenterY - y);
-            return d < s(54) ? { ...t, plaque: Math.max(0, t.plaque - 0.055) } : t;
+            return d < s(60) ? { ...t, plaque: Math.max(0, t.plaque - SCRUB) } : t;
           })
         );
         return;
       }
 
-      /* ---- tap: give the handle a turn ---- */
-      if (st === "tap") {
-        if (first) {
-          // anywhere near the whole faucet counts, not just the tiny handle
-          grabRef.current = Math.hypot(x - g.handle.x, y - g.handle.y) < s(120) ? { x, y } : null;
-          if (grabRef.current) fx("pop");
-        }
-        if (grabRef.current) {
-          const moved = Math.hypot(x - grabRef.current.x, y - grabRef.current.y);
-          setTapTurn(Math.min(100, moved * 1.6));
-        }
-        return;
-      }
-
-      /* ---- fill / sip: carry the cup ---- */
-      if (st === "fill" || st === "sip") {
+      /* ---- rinse: carry the full cup up to their mouth ---- */
+      if (st === "rinse") {
         if (first) {
           const c = cupRef.current || g.cupHome;
-          grabRef.current = Math.hypot(x - c.x, y - c.y) < s(76) ? true : null;
+          grabRef.current = Math.hypot(x - c.x, y - c.y) < s(90) ? true : null;
           if (grabRef.current) fx("pop");
         }
         if (!grabRef.current) return;
         setCup({ x, y });
-        if (st === "fill") {
-          const underTap = Math.abs(x - g.spout.x) < s(48) && y > g.spout.y && y < g.spout.y + s(150);
-          if (underTap) {
-            fx("water");
-            setCupFill((f) => {
-              const nf = Math.min(1, f + 0.045);
-              if (f < 1 && nf >= 1) fx("sparkle");
-              return nf;
-            });
-          }
-        }
         return;
       }
 
-      /* ---- swish: side to side ---- */
+      /* ---- swish: wiggle it side to side ---- */
       if (st === "swish") {
-        if (Math.abs(dx) < 3) return;
-        const dir = dx > 0 ? 1 : -1;
+        const b = lastXRef.current;
+        lastXRef.current = x;
+        if (b == null || Math.abs(x - b) < 3) return;
+        const dir = x > b ? 1 : -1;
         if (swishDirRef.current !== 0 && dir !== swishDirRef.current) {
-          const next = swishRef.current + 1;
-          setSwishes(next);
+          setSwishes(swishRef.current + 1);
           fx("pop");
-          Animated.sequence([
-            Animated.timing(puff, { toValue: 1, duration: 130, useNativeDriver: true }),
-            Animated.timing(puff, { toValue: 0, duration: 130, useNativeDriver: true }),
-          ]).start();
+          puffOnce();
         }
         swishDirRef.current = dir;
-        return;
-      }
-
-      /* ---- spit: tip it down into the basin ---- */
-      if (st === "spit") {
-        if (first) grabRef.current = { y };
-        if (grabRef.current && y - grabRef.current.y > s(70) && y > g.basin.y - s(30)) {
-          grabRef.current = null;
-          cyclingRef.current = true;
-          fx("complete");
-          onDone("brush");
-          setCup(null);
-          setCupFill(0);
-          setStage("cheer");
-          setTimeout(() => {
-            const nextIdx = friendIdx + 1;
-            setFriendIdx(nextIdx);
-            startFriend(FRIENDS[nextIdx % FRIENDS.length].teeth);
-            cyclingRef.current = false;
-          }, 1700);
-        }
       }
     },
     () => {
-      lastRef.current = null;
       setBusy(false);
+      lastXRef.current = null;
       const st = stageRef.current;
       const g = geo.current;
-
-      if (st === "tap") {
-        if (tapTurn > 55) {
-          fx("drop");
-          setTapTurn(90);
-          setStage("fill");
-        } else setTapTurn(0);
-        grabRef.current = null;
-        return;
-      }
-      if (st === "fill") {
-        grabRef.current = null;
-        if (fillRef.current >= 1) setStage("sip");
-        return;
-      }
-      if (st === "sip") {
-        grabRef.current = null;
-        const c = cupRef.current;
-        if (c && Math.hypot(c.x - g.mouthPoint.x, c.y - g.mouthPoint.y) < s(96)) {
-          setCup(g.mouthPoint);
-          fx("sparkle");
-          setStage("swish");
-        } else if (c) {
-          setCup(g.cupHome);
-        }
-        return;
-      }
+      const held = grabRef.current;
       grabRef.current = null;
+      if (st === "paste" && held) {
+        // Let go without reaching the tube and the brush goes back on the
+        // sink. Checked against a ref, not the stage: a dab followed by a
+        // quick lift releases before React has re-rendered, so stageRef
+        // still says "paste" and the brush was being sent home with its
+        // paste already on it.
+        if (!pastedRef.current) setTool(null);
+        return;
+      }
+      if (st !== "rinse" || !held || cyclingRef.current) return;
+
+      const c = cupRef.current;
+      if (!c) return;
+      // A generous target: the cup only has to arrive somewhere near the face
+      if (Math.hypot(c.x - g.mouthPoint.x, c.y - g.mouthPoint.y) < s(130)) drink();
+      else setCup(g.cupHome);
     }
   );
 
-  /* brushing progress → next stage */
+  /* enough swishes → the round is done */
+  useEffect(() => {
+    if (stage !== "swish" || cyclingRef.current) return;
+    if (swishes < SWISHES) return;
+    if (advancingRef.current) return;
+    advancingRef.current = true;
+    setTimeout(finishFriend, 260);
+  }, [swishes, stage]);
+
+  /* brushing done → rinse */
   useEffect(() => {
     if (stage !== "brush" || cyclingRef.current) return;
     const clean = teeth.filter((t) => t.plaque <= 0).length;
@@ -300,67 +280,25 @@ export function BrushGame({ onDone, onHome }) {
       if (advancingRef.current) return;
       advancingRef.current = true;
       fx("complete");
-      setTimeout(() => setStage("tap"), 500);
+      setTimeout(() => setStage("rinse"), 500);
     }
   }, [teeth, stage]);
 
-  /* flossing done → brushing */
-  useEffect(() => {
-    if (stage !== "floss" || gaps.length === 0) return;
-    if (gaps.every((g) => g.done)) {
-      if (advancingRef.current) return;
-      advancingRef.current = true;
-      fx("complete");
-      setTimeout(() => setStage("brush"), 500);
-    }
-  }, [gaps, stage]);
-
-  /* the cup fills whenever it is held under the running tap, whether or
-     not a finger is still moving */
-  useEffect(() => {
-    if (stage !== "fill" || !cup) return;
-    const g = geo.current;
-    const under = Math.abs(cup.x - g.spout.x) < s(52) && cup.y > g.spout.y - s(20) && cup.y < g.spout.y + s(170);
-    if (!under) return;
-    const id = setInterval(() => {
-      setCupFill((f) => {
-        const nf = Math.min(1, f + 0.1);
-        if (f < 1 && nf >= 1) fx("sparkle");
-        return nf;
-      });
-    }, 120);
-    return () => clearInterval(id);
-  }, [stage, cup]);
-
-  /* a full cup is ready to go up to the mouth */
-  useEffect(() => {
-    if (stage === "fill" && cupFill >= 1) setTimeout(() => setStage("sip"), 260);
-  }, [cupFill, stage]);
-
-  /* enough swishes → spit */
-  useEffect(() => {
-    if (stage === "swish" && swishes >= SWISHES) setTimeout(() => setStage("spit"), 260);
-  }, [swishes, stage]);
-
   const allClean = teeth.every((t) => t.plaque <= 0);
   const avgClean = 1 - teeth.reduce((a, t) => a + t.plaque, 0) / Math.max(1, N);
-  const gapsLeft = gaps.filter((g) => !g.done).length;
-  const running = stage !== "floss" && stage !== "brush" && stage !== "tap";
-
   const hint = {
-    floss: `Floss ${friend.name}'s teeth · ${gapsLeft} left`,
+    paste: "Dip the brush in the toothpaste",
     brush: `Brush ${friend.name}'s teeth`,
-    tap: "Turn on the tap",
-    fill: "Hold the cup under the water",
-    sip: "Take the cup up to their mouth",
-    swish: `Swish it side to side · ${Math.max(0, SWISHES - swishes)} more`,
-    spit: "Now spit it into the basin",
+    rinse: "Take the cup up for a drink",
+    swish: "Swish it side to side",
     cheer: `${friend.name} has a clean smile`,
   }[stage];
 
   const puffScale = puff.interpolate({ inputRange: [0, 1], outputRange: [1, 1.16] });
   const cupPos = cup || cupHome;
-  const cupHeld = stage === "swish" || stage === "spit";
+  // the brush rests on the sink until it is picked up
+  const brushPos = tool || brushHome;
+  const onSink = stage !== "brush"; // the cup and the tube step aside while scrubbing
 
   return (
     <View
@@ -372,8 +310,8 @@ export function BrushGame({ onDone, onHome }) {
       {/* ---- ears ---- */}
       {friend.ears === "bunny" && (
         <>
-          <View pointerEvents="none" style={[styles.bunnyEar, { left: cx - faceSize * 0.3, top: faceCy - faceSize * 0.88, backgroundColor: friend.earColor }]} />
-          <View pointerEvents="none" style={[styles.bunnyEar, { left: cx + faceSize * 0.1, top: faceCy - faceSize * 0.88, backgroundColor: friend.earColor }]} />
+          <View pointerEvents="none" style={[styles.bunnyEar, { left: cx - faceSize * 0.3, top: faceCy - faceSize * 0.70, backgroundColor: friend.earColor }]} />
+          <View pointerEvents="none" style={[styles.bunnyEar, { left: cx + faceSize * 0.12, top: faceCy - faceSize * 0.70, backgroundColor: friend.earColor }]} />
         </>
       )}
       {friend.ears === "round" && (
@@ -478,28 +416,7 @@ export function BrushGame({ onDone, onHome }) {
         );
       })}
 
-      {/* ---- bits stuck between the teeth ---- */}
-      {stage === "floss" &&
-        gaps.map((gp) =>
-          gp.done ? null : (
-            <View
-              key={`gap-${gp.id}`}
-              pointerEvents="none"
-              style={{
-                position: "absolute",
-                left: gapX(gp.id) - s(4),
-                top: teethTop + teethH * 0.45,
-                width: s(8),
-                height: s(13),
-                borderRadius: s(3),
-                backgroundColor: T.sageDeep,
-                opacity: 0.95,
-              }}
-            />
-          )
-        )}
-
-      {/* ---- basin + tap ---- */}
+      {/* ---- the basin the cup stands on ---- */}
       <View
         pointerEvents="none"
         style={{
@@ -518,22 +435,23 @@ export function BrushGame({ onDone, onHome }) {
       >
         <View style={{ position: "absolute", left: basin.w * 0.44, bottom: s(12), width: s(24), height: s(8), borderRadius: s(4), backgroundColor: "#CFD8DE" }} />
       </View>
-      <View pointerEvents="none" style={{ position: "absolute", left: faucet.x, top: faucet.y }}>
-        <Faucet size={faucet.size} running={running} turn={tapTurn} />
-      </View>
-
-      {/* ---- the cup ---- */}
-      {stage !== "floss" && stage !== "brush" && stage !== "tap" && (
+      {/* ---- the tube and the cup, waiting on the basin ---- */}
+      {onSink && (
+        <View pointerEvents="none" style={{ position: "absolute", left: pasteSpot.x - s(46), top: pasteSpot.y - s(46) }}>
+          <Toothpaste size={s(92)} />
+        </View>
+      )}
+      {onSink && (
         <View
           pointerEvents="none"
           style={{ position: "absolute", left: cupPos.x - s(38), top: cupPos.y - s(44) }}
         >
-          <Cup size={s(76)} fill={cupFill} tilt={stage === "spit" ? 24 : cupHeld ? 8 : 0} />
+          <Cup size={s(76)} fill={cupFull ? 1 : 0} tilt={cup ? 10 : 0} />
         </View>
       )}
 
       {/* ---- suds while scrubbing ---- */}
-      {busy && (stage === "brush" || stage === "floss") && !cyclingRef.current && (
+      {busy && stage === "brush" && tool && !cyclingRef.current && (
         <View pointerEvents="none" style={{ position: "absolute", left: tool.x - 26, top: tool.y - 26, width: 52, height: 52 }}>
           {[[0, 0, 20], [16, 8, 14], [-12, 10, 12], [8, -14, 12], [-14, -6, 10]].map(([dx2, dy2, sz], k) => (
             <View
@@ -553,15 +471,10 @@ export function BrushGame({ onDone, onHome }) {
         </View>
       )}
 
-      {/* ---- the tool in hand ---- */}
-      {stage === "brush" && (
-        <View pointerEvents="none" style={{ position: "absolute", left: tool.x - s(40), top: tool.y - s(46) }}>
-          <Toothbrush size={s(84)} tilt={(tool.rot ?? -30) + 30} />
-        </View>
-      )}
-      {stage === "floss" && (
-        <View pointerEvents="none" style={{ position: "absolute", left: tool.x - s(30), top: tool.y - s(58) }}>
-          <FlossPick size={s(64)} />
+      {/* ---- the brush: on the sink, then in hand ---- */}
+      {(stage === "paste" || stage === "brush") && (
+        <View pointerEvents="none" style={{ position: "absolute", left: brushPos.x - s(40), top: brushPos.y - s(46) }}>
+          <Toothbrush size={s(84)} tilt={(brushPos.rot ?? -30) + 30} paste={pasted} />
         </View>
       )}
 
@@ -583,7 +496,7 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   cheek: { position: "absolute", width: s(42), height: s(28), borderRadius: s(15), backgroundColor: T.blushDeep },
-  bunnyEar: { position: "absolute", width: 64, height: 150, borderRadius: 32 },
+  bunnyEar: { position: "absolute", width: s(58), height: s(118), borderRadius: s(29) },
   roundEar: { position: "absolute", width: 96, height: 96, borderRadius: 48 },
   spike: {
     width: 0,

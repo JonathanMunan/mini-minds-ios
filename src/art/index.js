@@ -43,7 +43,22 @@ export function Broom({ size, style, tilt = 0 }) {
 }
 
 /* ---------- toothbrush ---------- */
-export function Toothbrush({ size, style, tilt = 0 }) {
+/* ---------- toothpaste ---------- */
+export function Toothpaste({ size, style }) {
+  return (
+    <Art size={size} style={style}>
+      {/* crimped end, body, neck, cap: a tube reads from the cap more
+          than anything else, so that is the part that gets the colour */}
+      <Path d="M6 36 L18 41 L18 59 L6 64 Z" fill="#DCD5C6" />
+      <Rect x="14" y="34" width="62" height="32" rx="15" fill="#FBF7EE" />
+      <Rect x="40" y="34" width="15" height="32" fill={M.green.fill} opacity={0.85} />
+      <Rect x="72" y="42" width="10" height="16" rx="3" fill="#DCD5C6" />
+      <Rect x="80" y="39" width="14" height="22" rx="6" fill={M.green.deep} />
+    </Art>
+  );
+}
+
+export function Toothbrush({ size, style, tilt = 0, paste = false }) {
   return (
     <Art size={size} style={style}>
       <G rotation={tilt + 30} origin="50, 50">
@@ -55,6 +70,8 @@ export function Toothbrush({ size, style, tilt = 0 }) {
         {/* one solid bristle pad */}
         <Rect x="36" y="8" width="28" height="14" rx="6" fill={T.card} />
         <Path d="M42 9 V21 M50 9 V21 M58 9 V21" stroke={T.sky} strokeWidth="2" opacity={0.5} />
+        {/* a stripe of paste, once it has been picked up from the tube */}
+        {paste && <Rect x="37" y="2" width="26" height="9" rx="4.5" fill={M.green.fill} />}
       </G>
     </Art>
   );
