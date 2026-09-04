@@ -1,6 +1,7 @@
 import React from "react";
 import Svg, { Path, Circle, Rect, Ellipse, G, Line } from "react-native-svg";
 import { T } from "../theme";
+import { M } from "../minimal";
 
 /* ------------------------------------------------------------------
    MINI MINDS: illustration set
@@ -64,14 +65,19 @@ export function WateringCan({ size, style, tilt = 0 }) {
   return (
     <Art size={size} style={style}>
       <G rotation={tilt} origin="50, 55">
-        {/* The body used to be white, which only worked because it had
-            an ink outline round it. On sand it was a ghost, so the can
-            takes the palette's blue and the highlight does the shaping. */}
-        <Path d="M8 46 L30 38 L34 52 L12 58 Z" fill="#4E85A8" />
-        <Circle cx="10" cy="50" r="7" fill="#4E85A8" />
-        <Rect x="28" y="34" width="52" height="42" rx="12" fill="#6FA6C9" />
-        <Path d="M56 34 Q78 30 78 16 L70 16 Q70 26 54 28 Z" fill="#4E85A8" />
-        <Rect x="34" y="42" width="9" height="18" rx="4.5" fill="#FFFFFF" opacity="0.32" />
+        {/* The old can was a rounded rectangle with a stubby wedge for a
+            spout and a small hook on top that was meant to be a handle;
+            it read as a lunchbox. A watering can is legible from three
+            things: an arched handle over the top, a long spout rising
+            from LOW on the body, and a rose flaring at the end of it. */}
+        <Path d="M48 38 Q62 12 80 36" stroke={M.blue.deep} strokeWidth="8" fill="none" strokeLinecap="round" />
+        <Path d="M38 78 Q26 64 16 42" stroke={M.blue.deep} strokeWidth="13" fill="none" strokeLinecap="round" />
+        <G rotation={-27} origin="14, 39">
+          <Rect x="3" y="33" width="22" height="12" rx="6" fill={M.blue.deep} />
+        </G>
+        <Path d="M34 40 L88 40 L82 88 Q81 93 75 93 L45 93 Q39 93 38 88 Z" fill={M.blue.fill} />
+        <Rect x="30" y="32" width="62" height="11" rx="5.5" fill={M.blue.deep} />
+        <Rect x="47" y="52" width="9" height="24" rx="4.5" fill="#FFFFFF" opacity="0.28" />
       </G>
     </Art>
   );
@@ -558,22 +564,26 @@ export function Dustpan({ size, style, fill = 0, tilt = 0, hue = T.pinkDeep }) {
   return (
     <Art size={size} style={style}>
       <G rotation={tilt} origin="50, 62">
-        {/* handle, angled up and back from the scoop */}
-        <Path d="M68 50 Q88 42 90 18" stroke={WOOD} strokeWidth="9" fill="none" strokeLinecap="round" />
-        <Path d="M68 50 Q88 42 90 18" stroke={WOOD_DARK} strokeWidth="3" fill="none" strokeLinecap="round" opacity={0.45} />
-        {/* scoop: wide open mouth at the front, narrowing towards the back */}
-        <Path d="M8 78 L76 78 L64 44 L22 44 Z" fill={T.sky} stroke={T.skyDeep} strokeWidth="3" strokeLinejoin="round" />
-        {/* collected mess riding in the scoop */}
+        {/* The handle used to be a short arc off the back-right corner,
+            which read as a twig stuck in a tray. It comes straight up
+            off the middle of the back edge now, with a grip on the end,
+            and the pan has lost the outline it was relying on. */}
+        <Path d="M46 50 L57 14" stroke={WOOD} strokeWidth="11" fill="none" strokeLinecap="round" />
+        <Circle cx="58" cy="11" r="10" fill={WOOD_DARK} />
+        {/* the pan: wide at the mouth, narrowing towards the back */}
+        <Path d="M6 80 L84 80 L72 46 L18 46 Z" fill={M.blue.fill} />
+        {/* the inside of the back wall, so an empty pan still reads as a
+            scoop with a depth to it rather than as a flat trapezoid */}
+        <Path d="M18 46 L72 46 L69 55 L21 55 Z" fill={M.blue.deep} opacity={0.35} />
+        {/* what has been swept in, riding up the back as it fills */}
         {level > 0 && (
           <Path
-            d={`M12 77 L72 77 L${69 - level * 4} ${77 - level * 27} L${17 + level * 4} ${77 - level * 27} Z`}
+            d={`M10 79 L80 79 L${76 - level * 6} ${79 - level * 30} L${14 + level * 6} ${79 - level * 30} Z`}
             fill={hue}
-            opacity={0.92}
           />
         )}
         {/* the thin lip that lies flat on the floor */}
-        <Path d="M4 78 H80 L76 88 Q40 92 8 88 Z" fill={T.skyDeep} />
-        <Path d="M4 78 H80" stroke={T.line} strokeWidth="1.5" opacity={0.22} />
+        <Path d="M2 80 H88 L82 90 Q45 95 8 90 Z" fill={M.blue.deep} />
       </G>
     </Art>
   );
@@ -634,19 +644,41 @@ export function Vacuum({ size, style, tilt = 0, fill = 0 }) {
   return (
     <Art size={size} style={style}>
       <G rotation={tilt} origin="50, 50">
-        {/* nozzle, pointing down-left into the mess */}
-        <Path d="M30 84 L14 96 L26 62 Z" fill={T.lavDeep} />
-        <Path d="M30 84 L14 96 L26 62 Z" fill="none" stroke={T.line} strokeWidth="2" opacity={0.35} />
-        {/* body */}
-        <Rect x="22" y="30" width="52" height="40" rx="18" fill={T.lav} stroke={T.lavDeep} strokeWidth="3" />
-        {/* see-through canister filling with confetti */}
-        <Rect x="34" y="40" width="28" height="22" rx="8" fill="#FFFFFF" opacity={0.85} />
-        {level > 0 && (
-          <Rect x="34" y={62 - level * 22} width="28" height={level * 22} rx="6" fill={T.accent} opacity={0.55} />
-        )}
-        {/* handle + button */}
-        <Path d="M66 34 q22 6 14 34 q-4 12 -16 8" fill="none" stroke={T.lavDeep} strokeWidth="9" strokeLinecap="round" />
-        <Circle cx="70" cy="46" r="5" fill={T.accent} />
+        {/* Drawn flat along one axis and then tipped as a whole. The old
+            one had a horizontal body with the nozzle coming off it at an
+            angle, which read as a hand mirror with a spatula taped to it.
+            A vacuum is one line from mouth to motor: nozzle, body, grip.
+            Coral rather than lilac, because the bin it empties into is
+            the blue one. */}
+        <G rotation={-32} origin="50, 50">
+          {/* grip, behind the body so it tucks in rather than floats */}
+          <Path
+            d="M69 41 L80 21"
+            stroke={M.red.deep}
+            strokeWidth="14"
+            fill="none"
+            strokeLinecap="round"
+          />
+          {/* nozzle: narrow where it leaves the body, flared at the mouth */}
+          <Path d="M4 36 L4 64 L27 57 L27 43 Z" fill={M.red.deep} />
+          {/* the intake slot runs ACROSS the mouth, not along the taper:
+              drawn the other way it just looked like two scratches */}
+          <Rect x="7" y="41" width="4.5" height="18" rx="2.2" fill={M.red.fill} opacity={0.55} />
+          {/* body */}
+          <Rect x="24" y="32" width="52" height="36" rx="18" fill={M.red.fill} />
+          {/* the canister, which you can watch fill up */}
+          <Rect x="34" y="41" width="25" height="18" rx="7" fill="#F3ECDD" />
+          {level > 0.08 && (
+            <Rect
+              x="34"
+              y={59 - level * 18}
+              width="25"
+              height={level * 18}
+              rx={Math.min(6, (level * 18) / 2)}
+              fill={M.yellow.fill}
+            />
+          )}
+        </G>
       </G>
     </Art>
   );
