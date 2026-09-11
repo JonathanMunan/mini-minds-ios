@@ -19,6 +19,11 @@ the detail lives in `docs/session-logs/`.
 - **Momo's House**: designed and art-anchored, not started. See
   `docs/momos-house.md`, `assets/momo/`, `assets/art-src/`.
 
+## Setting up on another Mac
+
+See `docs/RUN-ON-A-NEW-MAC.md`. Nothing is shared from an existing machine;
+you need your own Xcode for the simulator and read access to this repo.
+
 ## Facts that cost time to learn
 
 - Prices: **US $2.99/month, $19.99/year.** Canada shows CA$3.99 / CA$24.99.
