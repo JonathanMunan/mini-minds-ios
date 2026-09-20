@@ -49,8 +49,8 @@ caption.
   though autism is a search keyword.
 - No screen-time guilt. The app exists because parents already use screens;
   the tone is relief, not correction.
-- Keep prices off graphics and ads. They differ by storefront (US $2.99 and
-  $19.99, Canada CA$3.99 and CA$24.99). Say "free to download, one
+- Keep prices off graphics and ads. They differ by storefront (from v1.2, US $6.99
+  and $39.99 after a 7-day free trial; Canada follows Apple's equalised tiers). Say "free to download, one
   subscription unlocks everything" and let the App Store show the price.
 
 ## Set up now, before the listing is live

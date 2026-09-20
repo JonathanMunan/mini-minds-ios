@@ -8,6 +8,7 @@ six captions and both ad creatives are in `docs/instagram-launch.md` and
 to do.
 
 - **Live:** v1.1 (build 12). MiniMinds Plus at US $2.99 a month or $19.99 a year.
+  From v1.2: US $6.99 a month or $39.99 a year, each with a 7-day free trial.
 - **The funnel:** listing → download → any room → grown-up gate → paywall → Plus.
 - **First sale target:** one paying stranger inside 14 days, not a friend.
 
@@ -202,7 +203,7 @@ and the ratings are ready to receive people.
 | Offer codes | Subscription → Offer Codes | Reviewers, educators, influencers, giveaways. One-time-use, trackable, free to you. |
 | Promotional offers | Subscription → Promotional Offers | Win back lapsed subscribers later; not now. |
 | One free activity | v1.2, code change | The open suggestion in the handoff. Lets a child touch the app before the parent decides. Do it if the trial alone does not move conversion. |
-| Yearly as the default | Paywall, already built | The "best" badge is on yearly. Keep it; at $19.99 the first sale is worth six monthly ones. |
+| Yearly as the default | Paywall, already built | The "best" badge is on yearly. Keep it; at $39.99 the first sale is worth almost six monthly ones. |
 
 ## What to read, and when to stop spending
 
@@ -213,7 +214,7 @@ and the ratings are ready to receive people.
 - **Weekly, Sales and Trends:** new subscriptions and trials started. The
   first ten paying subscribers are the whole first month's goal.
 - **Ads:** stop the moment a subscription costs more in ad spend than a
-  year of Plus pays after Apple's 15%, which is about $17. Until there are
+  year of Plus pays after Apple's 15%, which is about $34 at the v1.2 price. Until there are
   subscriptions to count, judge by cost per link click only.
 - **Everything else:** keep the free channels going indefinitely; they
   compound and cost only evenings.
