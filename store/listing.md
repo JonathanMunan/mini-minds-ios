@@ -22,9 +22,9 @@ Alternatives:
 - `Montessori-inspired play` (24)
 
 ## Promotional Text: *max 170 chars, editable anytime without review*
-> Nine calm, open-ended activities for little hands: sweeping, folding,
-> gardening, shoe-tying, bed-making. No ads, no points, no fail states, plus
-> a gentle built-in screen-time bell for parents.
+> Try every activity free for 7 days. Nine calm, open-ended activities for
+> little hands: sweeping, folding, gardening, shoe-tying. No ads, no points,
+> no fail states.
 
 ## Keywords: *max 100 chars total, comma-separated, no spaces after commas*
 ```
@@ -90,13 +90,15 @@ Notes:
 > A 7-day free trial, so your child can try every activity before you decide.
 >
 > Also in this update:
-> • Fixed a Wash Day snag where the dress could get stuck after the wash
-> • The daily screen-time limit now resets at your local midnight
-> • The grown-up gate is a little sturdier against curious taps
-> • New sounds, gentler artwork throughout, and a shorter teeth routine
+> • A calmer, simpler look: every activity redrawn with softer shapes and
+>   less on the screen
+> • Brushing teeth is a shorter routine: paste, brush, rinse, swish
 >
 > Still no ads, no points, no losing, and no data collected. Thank you for
 > the kind notes since launch.
+
+*(The Wash Day fix, the local-midnight reset, the sturdier gate and the new
+sounds all shipped in 1.2, so they are not listed here.)*
 
 ## What's New: *release notes for v1.0.0 (shipped)*
 > Hello world! This is the very first release of MiniMinds: nine calm
