@@ -10,6 +10,7 @@ import {
   restorePurchases,
   purchaseUpdatedListener,
   purchaseErrorListener,
+  isEligibleForIntroOfferIOS,
 } from "expo-iap";
 
 /* ------------------------------------------------------------------
@@ -39,11 +40,34 @@ const ALL_SKUS = Object.values(SKUS);
 export const FREE_GAMES = [];
 /* Fallback copy only, used when the store can't be reached. Real prices
    are fetched from StoreKit so the paywall always matches what App Store
-   Connect will actually charge, in the viewer's own currency. */
+   Connect will actually charge, in the viewer's own currency. The free
+   trial is read from the store too (`trialDays`), so the paywall only
+   promises a trial that App Store Connect actually offers, and only to
+   an Apple Account that is still eligible for one. */
 export const PLANS = [
-  { id: "monthly", label: "Monthly", price: "", per: "per month" },
-  { id: "yearly", label: "Yearly", price: "", per: "per year", best: true },
+  { id: "monthly", label: "Monthly", price: "", per: "per month", trialDays: 0 },
+  { id: "yearly", label: "Yearly", price: "", per: "per year", best: true, trialDays: 0 },
 ];
+
+/* Length in days of a free-trial introductory offer on a StoreKit product,
+   or 0 when there is none. Reads the standardised offer list first and the
+   iOS-specific fields as a fallback, since the two are filled in by
+   different code paths in expo-iap. */
+const DAYS = { day: 1, week: 7, month: 30, year: 365 };
+function trialDaysOf(pr) {
+  const offer = (pr?.subscriptionOffers || []).find(
+    (o) => o?.type === "introductory" && o?.paymentMode === "free-trial"
+  );
+  if (offer?.period?.unit && offer.period.value > 0) {
+    return offer.period.value * (offer.periodCount || 1) * (DAYS[offer.period.unit] || 0);
+  }
+  if (pr?.introductoryPricePaymentModeIOS === "free-trial") {
+    const unit = pr.introductoryPriceSubscriptionPeriodIOS;
+    const n = parseInt(pr.introductoryPriceNumberOfPeriodsIOS || "1", 10) || 1;
+    return n * (DAYS[unit] || 0);
+  }
+  return 0;
+}
 
 export function isFreeGame(id) {
   if (!PLUS_ENABLED) return true;
@@ -100,6 +124,17 @@ export function PremiumProvider({ children }) {
       }
       const bySku = {};
       for (const pr of products) bySku[pr.id ?? pr.productId] = pr;
+      // A trial is only shown to an Apple Account that can still take it.
+      // Both plans share one subscription group, so one check covers both.
+      // If the check itself fails we keep the offer: the store said it
+      // exists, and Apple's own payment sheet states the final terms.
+      let eligible = true;
+      const groupId = products.find((pr) => pr?.subscriptionGroupIdIOS)?.subscriptionGroupIdIOS;
+      if (groupId) {
+        try {
+          eligible = (await isEligibleForIntroOfferIOS(groupId)) !== false;
+        } catch {}
+      }
       const priced = PLANS.map((pl) => {
         const pr = bySku[SKUS[pl.id]];
         if (!pr) return pl;
@@ -107,6 +142,7 @@ export function PremiumProvider({ children }) {
           ...pl,
           price: pr.displayPrice ?? pr.localizedPrice ?? pl.price,
           amount: typeof pr.price === "number" ? pr.price : parseFloat(pr.price),
+          trialDays: eligible ? trialDaysOf(pr) : 0,
         };
       });
       const m = priced.find((pl) => pl.id === "monthly");
