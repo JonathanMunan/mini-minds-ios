@@ -86,7 +86,7 @@ Notes:
 
 ---
 
-## What's New: *release notes for v1.2.0*
+## What's New: *release notes for v1.3.0*
 > A 7-day free trial, so your child can try every activity before you decide.
 >
 > Also in this update:
@@ -150,7 +150,7 @@ hardcodes a price or a trial length: it reads both from StoreKit, so it
 always shows the viewer's own storefront price and only promises a trial
 to an Apple Account that is still eligible for one.
 
-**v1.2 pricing: $6.99 per month or $39.99 per year, each with a 7-day free
+**v1.3 pricing: $6.99 per month or $39.99 per year, each with a 7-day free
 trial.** Set in App Store Connect, not in code:
 1. Subscriptions → MiniMinds Plus (Monthly) → Subscription Prices → plan a
    price change to $6.99 (US), let Apple equalise the other storefronts.
@@ -159,7 +159,7 @@ trial.** Set in App Store Connect, not in code:
    price immediately.
 2. Each subscription → Subscription Prices → Introductory Offers → add an
    offer: type Free, duration 1 week, all countries, no end date.
-3. Both subscriptions and the group must be re-added to the 1.2 submission
+3. Both subscriptions and the group must be re-added to the 1.3 submission
    if App Store Connect flags them as changed.
 
 **Free to download with a MiniMinds Plus subscription** (v1.1)

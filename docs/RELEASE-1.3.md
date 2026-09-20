@@ -1,10 +1,17 @@
-# MiniMinds 1.2 release review
+# MiniMinds 1.3 release review
 
-Everything that ships in v1.2 (build 13), what has been verified, what has
+> **Why this says 1.3, not 1.2.** This document was drafted as the 1.2
+> release, from a cloud session that could not see App Store Connect.
+> 1.2 (build 13) had in fact already been built on 3 September, from a
+> commit that predates the art rebuild, and it was approved and went live.
+> So everything below ships as **1.3, build 14**. The contents are
+> unchanged; only the numbers were wrong.
+
+Everything that ships in v1.3 (build 14), what has been verified, what has
 not, and the exact order of steps to get it to the App Store. Written for
 the owner's pre-submission review.
 
-## What v1.2 contains
+## What v1.3 contains
 
 Every commit after build 12 (`9444c01`, 28 Aug). Grouped by what a parent
 or child would notice.
@@ -107,7 +114,7 @@ simulator at all. The three "not verified" rows are the release risk.
 
 ## Your review, in order
 
-Do this on a real iPhone with a TestFlight build 13, not in Expo Go, so
+Do this on a real iPhone with a TestFlight build 14, not in Expo Go, so
 StoreKit and the offer are real. Sandbox Apple Account, so the trial can be
 started without paying.
 
@@ -159,13 +166,13 @@ have to exist before Apple reviews the build that displays them.
    → Create: type **Free**, duration **1 week**, all countries, no end date.
    Save. Apple applies it at purchase for eligible accounts; nothing in the
    build changes.
-3. **Build 13.** From the Mac:
+3. **Build 14.** From the Mac:
    `EAS_SKIP_AUTO_FINGERPRINT=1 npx eas-cli build --platform ios --profile production --non-interactive --no-wait`
    then `npx eas-cli submit --platform ios --id <buildId>`. Build numbers
-   auto-increment. Version is already 1.2.0 in `app.json`.
-4. **TestFlight.** Install build 13 on your phone, run the review above with
+   auto-increment. Version is 1.3.0 in `app.json`.
+4. **TestFlight.** Install build 14 on your phone, run the review above with
    a sandbox account.
-5. **Version 1.2 record.** App Store → + Version → 1.2. Attach build 13.
+5. **Version 1.3 record.** App Store → + Version → 1.3. Attach build 14.
    Paste the What's New from `store/listing.md`. **Replace the
    subscription-terms block at the end of the description** with the new
    one in `store/listing.md` (old prices in the description are a rejection
@@ -175,8 +182,9 @@ have to exist before Apple reviews the build that displays them.
    minimal rebuild. Apple does not require new ones, and "screenshots can
    carry over" is in the handoff. But a parent who downloads sees an app
    that does not match the pictures. Retake the ten iPhone and ten iPad
-   shots from build 13 if you can spare the hour; ship with the old ones if
-   not, and retake for 1.2.1.
+   shots from build 14. Do not ship the old set: every screenshot is from
+   before the art rebuild, and a listing that shows an app that no longer
+   exists is the kind of mismatch App Review flags.
 7. **Submit.** Add for Review. Subscription items only need re-adding if
    App Store Connect flags them as changed.
 8. **After approval:** the featuring nomination again, the Instagram post
