@@ -35,6 +35,11 @@ export function Paywall({ onClose }) {
   // not answered, say so plainly and offer a retry rather than sitting
   // on a spinner that looks like the purchases are missing.
   const priced = plansReady && plans.every((p) => !!p.price);
+  // Trial length comes from the store with the price, so the paywall never
+  // promises a trial that App Store Connect is not offering this account.
+  const chosen = plans.find((p) => p.id === plan) || plans[0];
+  const trialDays = chosen?.trialDays || 0;
+  const trialLabel = (d) => (d === 7 ? "7 days free" : d % 7 === 0 ? `${d / 7} weeks free` : `${d} days free`);
   const [retrying, setRetrying] = useState(false);
   const retry = async () => {
     if (retrying) return;
@@ -113,9 +118,13 @@ export function Paywall({ onClose }) {
                     {p.label}
                     {p.best ? "  ★ Best value" : ""}
                   </Text>
-                  <Text style={styles.planPer}>{p.per}</Text>
+                  <Text style={styles.planPer}>
+                    {p.trialDays ? `then ${p.price || "…"} ${p.per}` : p.per}
+                  </Text>
                 </View>
-                <Text style={styles.planPrice}>{p.price || "…"}</Text>
+                <Text style={[styles.planPrice, p.trialDays && styles.planTrial]}>
+                  {p.trialDays ? trialLabel(p.trialDays) : p.price || "…"}
+                </Text>
               </Pressable>
             );
           })}
@@ -127,7 +136,13 @@ export function Paywall({ onClose }) {
               disabled={busy || !priced}
             >
               <Text style={styles.ctaText}>
-                {busy ? "One moment…" : priced ? "Start Plus" : "Plans unavailable"}
+                {busy
+                  ? "One moment…"
+                  : !priced
+                    ? "Plans unavailable"
+                    : trialDays
+                      ? "Start free trial"
+                      : "Start Plus"}
               </Text>
             </Pressable>
           )}
@@ -143,8 +158,12 @@ export function Paywall({ onClose }) {
           )}
 
           <Text style={styles.fine}>
+            {trialDays
+              ? `${trialLabel(trialDays).replace(" free", "")} free, then ${chosen.price} ${chosen.per.replace(/,.*$/, "")}. `
+              : ""}
             Auto-renews until cancelled. Cancel anytime in your device's App Store
-            settings. Managed by the App Store, so MiniMinds never sees payment details.
+            settings, including during the trial. Managed by the App Store, so
+            MiniMinds never sees payment details.
           </Text>
 
           <View style={styles.legalRow}>
@@ -198,6 +217,7 @@ const styles = StyleSheet.create({
   planLabel: { fontSize: 16, fontFamily: F.bodyBold, color: T.ink },
   planPer: { fontSize: 12.5, color: M.hint, marginTop: 1, fontFamily: F.body },
   planPrice: { fontSize: 18, fontFamily: F.bodyBold, color: T.ink },
+  planTrial: { fontSize: 15, color: T.accent },
   ctaOff: { backgroundColor: "#C5BEB0", ...resting, shadowOpacity: 0 },
   note: { marginTop: 10, fontSize: 13, fontFamily: F.bodyMedium, color: M.hint, textAlign: "center" },
   activeBox: { backgroundColor: M.faint, borderRadius: 18, padding: 16, alignItems: "center", marginBottom: 6 },

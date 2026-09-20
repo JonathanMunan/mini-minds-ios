@@ -86,7 +86,19 @@ Notes:
 
 ---
 
-## What's New: *release notes for v1.0.0*
+## What's New: *release notes for v1.2.0*
+> A 7-day free trial, so your child can try every activity before you decide.
+>
+> Also in this update:
+> • Fixed a Wash Day snag where the dress could get stuck after the wash
+> • The daily screen-time limit now resets at your local midnight
+> • The grown-up gate is a little sturdier against curious taps
+> • New sounds, gentler artwork throughout, and a shorter teeth routine
+>
+> Still no ads, no points, no losing, and no data collected. Thank you for
+> the kind notes since launch.
+
+## What's New: *release notes for v1.0.0 (shipped)*
 > Hello world! This is the very first release of MiniMinds: nine calm
 > practical-life activities for ages 2–5. We'd love your feedback.
 
@@ -131,23 +143,39 @@ network calls, no tracking. This is a genuine selling point, so lean on it.
 ## Pricing
 
 Prices below are the United States storefront prices, which is what the
-English (U.S.) description must state. Other storefronts differ: Canada
-is CA$3.99 / CA$24.99, for example. The app itself never hardcodes a
-price, it reads each one from StoreKit, so it always shows the viewer's
-own storefront price.
+English (U.S.) description must state. Other storefronts follow Apple's
+equalised price tiers and differ (Canada was CA$3.99 / CA$24.99 at the old
+prices; check the storefront after the change). The app itself never
+hardcodes a price or a trial length: it reads both from StoreKit, so it
+always shows the viewer's own storefront price and only promises a trial
+to an Apple Account that is still eligible for one.
+
+**v1.2 pricing: $6.99 per month or $39.99 per year, each with a 7-day free
+trial.** Set in App Store Connect, not in code:
+1. Subscriptions → MiniMinds Plus (Monthly) → Subscription Prices → plan a
+   price change to $6.99 (US), let Apple equalise the other storefronts.
+   Same for Yearly at $39.99. Existing subscribers keep the old price until
+   Apple's price-increase consent flow runs; new subscribers get the new
+   price immediately.
+2. Each subscription → Subscription Prices → Introductory Offers → add an
+   offer: type Free, duration 1 week, all countries, no end date.
+3. Both subscriptions and the group must be re-added to the 1.2 submission
+   if App Store Connect flags them as changed.
+
 **Free to download with a MiniMinds Plus subscription** (v1.1)
 
 Apple requires subscription terms in the description itself. Add this block
 to the end of the Description field:
 
-> MiniMinds Plus unlocks all nine activities.
-> • Monthly: $2.99 per month
-> • Yearly: $19.99 per year
+> MiniMinds Plus unlocks all nine activities. Start with a 7-day free trial.
+> • Monthly: $6.99 per month after the free trial
+> • Yearly: $39.99 per year after the free trial
 >
-> Payment is charged to your Apple Account at confirmation of purchase.
-> The subscription renews automatically unless cancelled at least 24 hours
-> before the end of the current period. Manage or cancel in your device's
-> App Store settings at any time.
+> Payment is charged to your Apple Account when the free trial ends, or at
+> confirmation of purchase if no trial is offered. The subscription renews
+> automatically unless cancelled at least 24 hours before the end of the
+> current period, including the trial period. Manage or cancel in your
+> device's App Store settings at any time.
 > Privacy policy: https://dynamic-cat-925d7f.netlify.app/privacy.html
 > Terms of use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
