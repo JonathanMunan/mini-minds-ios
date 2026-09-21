@@ -154,6 +154,21 @@ Anything wrong in 6 is a code fix before submission. Anything wrong in 3 or
 
 ## App Store Connect, in order
 
+> **Done on 20 September, from the Mac:** the price changes (Sep 22,
+> existing subscribers preserved), both 7-day free trials (live), the
+> 1.3 version record, the description, promo text and What's New, both
+> screenshot sets, and build 14 attached. What remains is the on-device
+> review and Add for Review, which is Jonathan's call.
+
+**Screenshot uploads, and the trap in them.** Upload from *View All Sizes
+in Media Manager*, not the version page. Deleting a size's set collapses
+that panel and makes the next size down its own upload target, so the
+first file input on the page is then the wrong one: check which panel
+the input sits in before uploading (a 1320x2868 file sent to the 6.5"
+panel is rejected for size). Upload one file at a time to keep the order.
+A red "dimensions are wrong" banner left over from a mis-sent file is
+stale once the panel is back to "Using 6.9" Display"; a reload clears it.
+
 Only you can do these. The order matters because the trial and the prices
 have to exist before Apple reviews the build that displays them.
 
